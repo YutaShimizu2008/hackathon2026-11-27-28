@@ -5,7 +5,7 @@ from main import app
 client = TestClient(app)
 
 SAMPLE_REQUEST = {
-    "answers": {"q1": 4, "q2": 2, "q3": 3, "q4": 5, "q5": 4, "q6": 2},
+    "answers": {f"q{i}": v for i, v in enumerate([4, 5, 2, 2, 3, 4, 4, 3, 2, 5, 4, 3, 3, 3, 3], start=1)},
     "freeText": "夕方の静かな海",
 }
 
