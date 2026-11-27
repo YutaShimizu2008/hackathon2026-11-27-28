@@ -1,0 +1,54 @@
+from fastapi.testclient import TestClient
+
+from main import app
+
+client = TestClient(app)
+
+SAMPLE_REQUEST = {
+    "answers": {"q1": 4, "q2": 2, "q3": 3, "q4": 5, "q5": 4, "q6": 2},
+    "freeText": "夕方の静かな海",
+}
+
+REQUIRED_KEYS = [
+    "personalityFeatures",
+    "musicFeatures",
+    "functionalHarmony",
+    "chords",
+    "tempo",
+    "notes",
+    "explanation",
+    "seed",
+]
+
+
+def test_health():
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
+
+
+def test_generate_has_required_fields():
+    r = client.post("/api/generate", json=SAMPLE_REQUEST)
+    assert r.status_code == 200
+    body = r.json()
+    for key in REQUIRED_KEYS:
+        assert key in body, f"{key} がない"
+    assert 4 <= len(body["chords"]) <= 8
+    assert len(body["chords"]) == len(body["functionalHarmony"]) == len(body["notes"])
+
+
+def test_seed_is_echoed():
+    r = client.post("/api/generate", json={**SAMPLE_REQUEST, "seed": 123})
+    assert r.json()["seed"] == 123
+
+
+def test_rejects_out_of_range_answer():
+    r = client.post("/api/generate", json={"answers": {"q1": 6}})
+    assert r.status_code == 422
+
+
+def test_root_serves_page():
+    # 画面とAPIを1つのアプリで配信できているか
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
