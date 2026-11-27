@@ -6,32 +6,37 @@ import explain
 import harmony
 from personality import answers_to_traits, axis_contributions, traits_to_axes
 
-# 再生成ボタン: どの軸をどれだけ動かすか
-ADJUSTMENTS = {
-    "brighter": {"valence": 0.25},
-    "surprising": {"novelty": 0.3},
-    "calmer": {"arousal": -0.25, "stability": 0.1},
-}
-
-
 def apply_adjust(axes: dict[str, float], adjust: Optional[str]) -> tuple[dict[str, float], dict[str, float]]:
-    delta = ADJUSTMENTS.get(adjust or "", {})
+    """再生成ボタン。押したら必ず聴いてわかる変化が出るように、動かした後の下限/上限も決めている。"""
     out = dict(axes)
-    for axis, d in delta.items():
-        out[axis] = min(1.0, max(0.0, out[axis] + d))
-    return out, {a: out[a] - axes[a] for a in delta}
+    if adjust == "brighter":
+        out["valence"] = min(1.0, max(out["valence"] + 0.25, 0.55))   # 必ず長調になる
+        out["arousal"] = min(1.0, out["arousal"] + 0.1)               # もともと明るい人でも変化が出るように
+    elif adjust == "surprising":
+        out["novelty"] = min(1.0, max(out["novelty"] + 0.3, 0.65))    # 借用和音が入りやすくなる
+    elif adjust == "calmer":
+        out["arousal"] = max(0.0, min(out["arousal"] - 0.25, 0.4))   # ゆったり・4拍ごと
+        out["stability"] = min(1.0, out["stability"] + 0.1)
+    return out, {a: out[a] - axes[a] for a in out if out[a] != axes[a]}
 
 
 def build_response(answers: dict[str, int], free_text: Optional[str] = None,
                    seed: Optional[int] = None, adjust: Optional[str] = None) -> dict:
     if seed is None:
         seed = random.SystemRandom().randint(0, 2**31 - 1)
-    rng = random.Random(seed)
 
     traits = answers_to_traits(answers)
     base_axes = traits_to_axes(traits)
     axes, adjust_delta = apply_adjust(base_axes, adjust)
-    prog = harmony.generate(axes, rng)
+    prog = harmony.generate(axes, random.Random(seed))
+
+    if adjust:
+        # ボタンを押す前（同じseed・調整なし）と同じ音なら、別の骨格を選び直す。
+        # 「もっと意外に」は、押す前と違う進行になるのが自然なので常に選び直す。
+        before = harmony.generate(base_axes, random.Random(seed))
+        same_sound = (prog["notes"], prog["tempo"]) == (before["notes"], before["tempo"])
+        if adjust == "surprising" or same_sound:
+            prog = harmony.generate(axes, random.Random(seed), avoid=before["skeleton"])
 
     return {
         "title": explain.make_title(axes),

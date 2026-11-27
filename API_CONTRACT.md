@@ -12,7 +12,10 @@ Python（FastAPI）が `/api/...` でAPIを返し、`static/` フォルダの中
 
 - **静的ファイル（HTML / CSS / JS）として出力できる形で作る。** Next.js のサーバー機能（SSR、APIルートなど）は使わない
 - 完成した画面は `static/` に入れる（Vite などを使うなら、ビルド結果の `dist/` の中身を入れる）。`index.html` が入口
+- フロントのソースを置くなら `frontend/` に。**リポジトリの一番上に `package.json` を置かない**（hanamii がNode.jsのアプリと判断するかもしれないため）
 - APIは **相対パス** `/api/generate` で呼ぶ。本番もローカルも同じURLで動く
+
+動作確認用のページが `/dev` にある（`static/` を差し替えても消えない）。APIの返り値と音を確かめたいときに使う。
 
 ## 呼び出し方
 
@@ -40,12 +43,20 @@ Content-Type: application/json
 
 | 項目 | 型 | 必須 | 意味 |
 | - | - | - | - |
-| answers | 質問ID → 1〜5 | ○ | 1=全く当てはまらない、5=とても当てはまる |
-| freeText | 文字列（200字まで） | | 「自分を風景に例えるなら？」の答え。空なら `null` |
-| seed | 整数 | | `null` なら毎回新しい曲。結果の `seed` を送り返すと同じ曲が再現される |
+| answers | 質問ID → 1〜5 | ○ | 1=全く当てはまらない、5=とても当てはまる。足りない質問があっても動く |
+| freeText | 文字列（200字まで） | | 「自分を風景に例えるなら？」の答え。空なら `null`（今はまだ生成に使っていない） |
+| seed | 0〜2147483647 の整数 | | `null` なら毎回新しい曲。結果の `seed` を送り返すと同じ曲が再現される |
 | adjust | `"brighter"` / `"surprising"` / `"calmer"` | | 再生成ボタン用（もっと明るく／もっと意外に／もっと穏やかに） |
 
-質問ID（15問 = 5特性 × 3問。質問文は調整するかもしれないが、IDと1〜5の形は変わらない）:
+### ボタンの使い方
+
+- **別パターン**: 同じ `answers` で `seed: null` を送る
+- **もっと明るく / 意外に / 穏やかに**: 同じ `answers` と、**今表示している結果の `seed`** を送り、`adjust` を付ける。押す前と必ず違う音になる
+- **共有・再現**: `answers` と `seed`（と `adjust`）があれば同じ結果になる。URLに入れておけばいい
+
+### 質問
+
+15問 = 5特性 × 3問。質問文は調整するかもしれないが、IDと1〜5の形は変わらない。
 
 | ID | 質問文 | 測る特性 |
 | - | - | - |
@@ -72,29 +83,69 @@ Content-Type: application/json
 
 ## レスポンス
 
-全体の例は `sample_response.json` を見る。
+全体の例は `sample_response.json`（本物のエンジンで作ったもの）を見る。
 
 | 項目 | 画面での使い方 |
 | - | - |
-| title | 結果カードの見出し（例: 静かな冒険家） |
+| title | 結果カードの見出し（例: 奥深い散歩人） |
 | summary | 結果カードの説明文 |
-| chords | コード名の配列。結果画面に表示 |
+| chords | コード名の配列（4〜8個）。結果画面に表示 |
 | notes | 鳴らす音（下の「鳴らし方」） |
 | disclaimer | **結果画面に必ず表示する**（要件 FR-09） |
-| seed | 「この曲を共有」や再現用。URLに入れておく |
-| functionalHarmony | 「音楽理論を見る」の中だけで表示。T / Tp / S / Sp / D / Sm（Sm は同主短調から借りたS） |
-| key, mode, tempo | 「音楽理論を見る」の中だけで表示 |
-| explanation | 「音楽理論を見る」の中で、コードごとの生成理由として表示。`index` は chords の何番目か |
+| seed | 再現・共有・再生成ボタン用 |
+| functionalHarmony | 「音楽理論を見る」の中だけで表示。chords と同じ長さ |
+| degrees | 度数（I、VIm、♭VI など）。「音楽理論を見る」用。chords と同じ長さ |
+| key, mode, tempo | 「音楽理論を見る」用。mode は `"major"`（長調）か `"minor"`（短調） |
+| explanation | コードごとの生成理由（目立つコードだけ）。`index` は chords の何番目か |
+| musicReasons | **どの性格がどの響きに反映されたか**（下で説明） |
 | personalityFeatures, musicFeatures | 0〜1の数値。レーダーチャートなどに使える（任意） |
-| usedAI | 自由記述をAIで解釈できたら true。失敗してルールだけで作ったら false |
+| usedAI | 自由記述をAIで解釈できたら true。今はまだ使っていないので常に false |
+| adjust | 送った adjust がそのまま返る |
+
+### functionalHarmony の記号
+
+| 記号 | 意味 |
+| - | - |
+| T | トニック（帰る場所） |
+| Tp | トニックの代理（長調はVIm、短調は♭III） |
+| Dp | 寄り道の和音（長調はIIIm、短調は♭VII） |
+| S | サブドミナント（広がり） |
+| Sp | サブドミナントの代理（長調はIIm、短調は♭VI） |
+| D | ドミナント（緊張、帰りたくなる） |
+| Sm | 長調で、同主短調から借りたIVm |
+| bVI | 長調で、同主短調から借りた♭VI |
+| S+ | 短調で、同主長調から借りたIV |
+| bII | 短調で使うナポリの和音（♭II） |
+
+### musicReasons
+
+5つの音の特徴ごとに1つずつ、この順で並ぶ: 活動性、明るさ、深さ、安定性、意外性。
+
+```json
+{
+  "axis": "arousal",
+  "label": "活動性",
+  "value": 0.05,
+  "effect": "テンポ64BPM、コードは4拍ごとに切り替え",
+  "contributions": [
+    { "trait": "extraversion", "label": "外向性", "delta": -0.3 },
+    { "trait": "agreeableness", "label": "協調性", "delta": -0.15 }
+  ],
+  "adjust": 0.0
+}
+```
+
+- `value` = 0.5 + contributions の delta の合計 + adjust（0〜1に収める）
+- 表示例: 「活動性 0.05 ← 外向性 −0.30、協調性 −0.15 → テンポ64BPM、コードは4拍ごとに切り替え」
+- `adjust` は再生成ボタンで動いた分
 
 ## 鳴らし方
 
-`notes` の1要素が1つの和音。
+`notes` の1要素が1つの和音（chords と同じ順番・同じ数）。
 
 - `time`: 曲の頭から何秒後に鳴らすか
-- `duration`: 何秒鳴らすか
-- `midi`: 同時に鳴らす音のMIDI番号（60 = 真ん中のド = C4）
+- `duration`: 何秒鳴らすか（最後の和音だけ2倍の長さ）
+- `midi`: 同時に鳴らす音のMIDI番号（60 = 真ん中のド = C4）。先頭が低音（根音）
 
 Tone.js を使う場合の例:
 
@@ -108,10 +159,9 @@ for (const n of res.notes) {
 }
 ```
 
-## 今はダミー
+ライブラリなしで鳴らす例は `dev/index.html` の「簡易ピアノ（Web Audio）」の部分にある。
 
-Python側の本物ができるまでは、何を送っても `sample_response.json` と同じ中身が返る（`seed` だけ変わる）。
-APIを呼ぶ処理は1つの関数にまとめておく。
+## APIを呼ぶ関数
 
 ```js
 async function generate(req) {
@@ -125,10 +175,10 @@ async function generate(req) {
 }
 ```
 
-Pythonを動かさずに画面だけ作りたいときは、`fetch("/sample_response.json")` に一時的に置き換えて、手元の sample_response.json を読めばいい。
+Pythonを動かさずに画面だけ作りたいときは、`fetch("/sample_response.json")` に一時的に置き換えて手元のファイルを読めばいい。
 
 開発中に別のポート（Vite の 5173 など）で画面を動かす場合は、URLを `http://127.0.0.1:8000/api/generate` にすれば呼べる（CORSは許可済み）。Vite ならプロキシ設定で `/api` を 8000番に流せば、コードは相対パスのままでいい。
 
 ## エラー
 
-- `422`: リクエストの形が違う（回答が1〜5の範囲外、項目名のタイプミスなど）。`detail` にどこが悪いか書いてある
+- `422`: リクエストの形が違う（回答が1〜5の範囲外、adjust の綴り違い、seed が範囲外など）。`detail` にどこが悪いか書いてある

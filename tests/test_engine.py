@@ -191,6 +191,31 @@ def test_open_person_gets_more_borrowed_chords():
 
 # ---------- 再生成ボタン ----------
 
+def test_every_button_changes_the_sound():
+    # 押しても何も変わらないボタンにしない
+    profiles = [
+        with_traits(),
+        with_traits(extraversion="low", agreeableness="high", emotionalStability="low"),
+        with_traits(extraversion="high", emotionalStability="high"),
+        with_traits(conscientiousness="high", openness="low"),
+        with_traits(openness="high", conscientiousness="low"),
+    ]
+    for a in profiles:
+        for s in range(5):
+            base = build_response(a, seed=s)
+            for adj in ("brighter", "surprising", "calmer"):
+                changed = build_response(a, seed=s, adjust=adj)
+                assert (changed["notes"], changed["tempo"]) != (base["notes"], base["tempo"]), \
+                    f"{adj} を押しても音が変わらない: {base['chords']}"
+
+
+def test_brighter_always_gives_major():
+    sad = with_traits(extraversion="low", emotionalStability="low")
+    for s in range(10):
+        assert build_response(sad, seed=s)["mode"] == "minor"
+        assert build_response(sad, seed=s, adjust="brighter")["mode"] == "major"
+
+
 def test_adjust_buttons_move_the_right_axis():
     a = with_traits()
     base = build_response(a, seed=5)

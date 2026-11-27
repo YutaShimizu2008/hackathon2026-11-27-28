@@ -52,3 +52,31 @@ def test_root_serves_page():
     r = client.get("/")
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
+
+
+def test_dev_page():
+    r = client.get("/dev")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+
+
+def test_answers_change_the_result():
+    calm = {f"q{i}": 3 for i in range(1, 16)} | {"q4": 1, "q5": 1, "q6": 5}
+    loud = {f"q{i}": 3 for i in range(1, 16)} | {"q4": 5, "q5": 5, "q6": 1}
+    a = client.post("/api/generate", json={"answers": calm, "seed": 1}).json()
+    b = client.post("/api/generate", json={"answers": loud, "seed": 1}).json()
+    assert b["tempo"] > a["tempo"]
+    assert a["personalityFeatures"]["extraversion"] < b["personalityFeatures"]["extraversion"]
+
+
+def test_adjust_and_seed_round_trip():
+    first = client.post("/api/generate", json=SAMPLE_REQUEST).json()
+    again = client.post("/api/generate", json={**SAMPLE_REQUEST, "seed": first["seed"]}).json()
+    assert again["chords"] == first["chords"]
+    brighter = client.post("/api/generate", json={**SAMPLE_REQUEST, "seed": first["seed"], "adjust": "brighter"}).json()
+    assert brighter["musicFeatures"]["valence"] >= first["musicFeatures"]["valence"]
+
+
+def test_rejects_unknown_adjust():
+    r = client.post("/api/generate", json={**SAMPLE_REQUEST, "adjust": "louder"})
+    assert r.status_code == 422

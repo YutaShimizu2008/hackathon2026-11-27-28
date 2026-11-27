@@ -3,24 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Personal Chord（接続テスト）</title>
+  <title>Personal Chord</title>
 </head>
 <body>
-  <h1>接続テスト</h1>
-  <p>友達の画面ができたら、この static フォルダの中身を丸ごと差し替える。</p>
-  <button id="go">ダミー生成</button>
-  <pre id="out"></pre>
-  <script>
-    document.getElementById("go").onclick = async () => {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: { q1: 4, q2: 2, q3: 3, q4: 5, q5: 4, q6: 2 } }),
-      });
-      const data = await res.json();
-      document.getElementById("out").textContent =
-        data.title + "\n" + data.chords.join(" → ") + "\nseed: " + data.seed;
-    };
-  </script>
+  <h1>Personal Chord</h1>
+  <p>画面は準備中です。このフォルダ（static/）の中身をフロントのビルド結果に差し替えてください。</p>
+  <p>動作確認は <a href="/dev">/dev</a> から。</p>
 </body>
 </html>

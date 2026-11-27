@@ -8,6 +8,7 @@ from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -15,6 +16,7 @@ from engine import build_response
 
 BASE_DIR = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
+DEV_PAGE = BASE_DIR / "dev" / "index.html"
 
 app = FastAPI(title="Personal Chord API")
 
@@ -52,6 +54,13 @@ def generate(req: GenerateRequest):
 
 
 app.include_router(api)
+
+
+# 動作確認ページ（static/ を差し替えても残るように別フォルダに置いている）
+@app.get("/dev", include_in_schema=False)
+def dev_page():
+    return FileResponse(DEV_PAGE)
+
 
 # 画面の配信。必ずAPIのルートより後に置く。
 # 先に "/" をmountすると、/api/... へのリクエストまで静的ファイル扱いされて404になる。

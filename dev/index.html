@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Chord 動作確認</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; color: #222; line-height: 1.6; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .note { color: #777; font-size: 13px; margin-top: 0; }
+  fieldset { border: 1px solid #ddd; border-radius: 8px; margin: 16px 0; padding: 8px 14px 14px; }
+  legend { font-size: 13px; color: #555; padding: 0 4px; }
+  button { font: inherit; font-size: 14px; padding: 6px 12px; margin: 4px 4px 0 0; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+  button:hover { background: #f4f4f4; }
+  button.primary { background: #222; color: #fff; border-color: #222; }
+  #title { font-size: 22px; font-weight: 700; margin: 8px 0 0; }
+  #summary { margin: 4px 0 12px; }
+  .chords { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chord { border: 1px solid #ccc; border-radius: 6px; padding: 6px 10px; min-width: 64px; text-align: center; }
+  .chord small { display: block; color: #888; font-size: 11px; }
+  .chord.on { background: #222; color: #fff; border-color: #222; }
+  .chord.on small { color: #ccc; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid #eee; padding: 4px 6px; text-align: left; vertical-align: top; }
+  .meta { color: #666; font-size: 13px; }
+  .disclaimer { color: #888; font-size: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<h1>Personal Chord 動作確認</h1>
+<p class="note">開発用のページ。本番の画面は static/ に入る。</p>
+
+<fieldset>
+  <legend>回答（15問の代わりにプリセット）</legend>
+  <button data-preset="lively">にぎやかで前向き</button>
+  <button data-preset="quiet">静かで感受性が強い</button>
+  <button data-preset="tidy">きっちり安定</button>
+  <button data-preset="free">自由で型破り</button>
+  <button data-preset="random">ランダム</button>
+</fieldset>
+
+<fieldset>
+  <legend>生成・再生</legend>
+  <button id="again">別パターン</button>
+  <button data-adjust="brighter">もっと明るく</button>
+  <button data-adjust="surprising">もっと意外に</button>
+  <button data-adjust="calmer">もっと穏やかに</button>
+  <button id="play" class="primary">▶ 再生</button>
+</fieldset>
+
+<div id="result" hidden>
+  <p id="title"></p>
+  <p id="summary"></p>
+  <div class="chords" id="chords"></div>
+  <p class="meta" id="meta"></p>
+  <h3>コードごとの理由</h3>
+  <table id="reasons"></table>
+  <h3>どの性格がどの響きに反映されたか</h3>
+  <table id="music"></table>
+  <p class="disclaimer" id="disclaimer"></p>
+</div>
+
+<script>
+const GROUPS = {
+  openness: ["q1", "q2", "q3"], extraversion: ["q4", "q5", "q6"],
+  conscientiousness: ["q7", "q8", "q9"], agreeableness: ["q10", "q11", "q12"],
+  emotionalStability: ["q13", "q14", "q15"],
+};
+const PRESETS = {
+  lively: { extraversion: "high", emotionalStability: "high", agreeableness: "low" },
+  quiet: { extraversion: "low", agreeableness: "high", openness: "high", emotionalStability: "low" },
+  tidy: { conscientiousness: "high", openness: "low" },
+  free: { openness: "high", conscientiousness: "low", extraversion: "high" },
+};
+
+// 3問目は逆転項目なので向きを逆にして回答を作る
+function makeAnswers(levels) {
+  const a = {};
+  for (let i = 1; i <= 15; i++) a["q" + i] = 3;
+  for (const [trait, level] of Object.entries(levels)) {
+    const [q1, q2, rev] = GROUPS[trait];
+    const hi = level === "high";
+    a[q1] = a[q2] = hi ? 5 : 1;
+    a[rev] = hi ? 1 : 5;
+  }
+  return a;
+}
+function randomAnswers() {
+  const a = {};
+  for (let i = 1; i <= 15; i++) a["q" + i] = 1 + Math.floor(Math.random() * 5);
+  return a;
+}
+
+let answers = makeAnswers(PRESETS.lively);
+let current = null;
+
+async function generate(opts = {}) {
+  const r = await fetch("/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ answers, seed: opts.seed ?? null, adjust: opts.adjust ?? null }),
+  });
+  if (!r.ok) { alert("APIエラー: " + r.status); return; }
+  current = await r.json();
+  render(current);
+}
+
+function render(d) {
+  document.getElementById("result").hidden = false;
+  document.getElementById("title").textContent = d.title;
+  document.getElementById("summary").textContent = d.summary;
+  document.getElementById("chords").innerHTML = d.chords.map((c, i) =>
+    `<div class="chord" id="c${i}">${c}<small>${d.functionalHarmony[i]} / ${d.degrees[i]}</small></div>`).join("");
+  document.getElementById("meta").textContent =
+    `Key: ${d.key} ${d.mode === "major" ? "長調" : "短調"} / ${d.tempo} BPM / seed: ${d.seed}` + (d.adjust ? ` / 調整: ${d.adjust}` : "");
+  document.getElementById("reasons").innerHTML = d.explanation.map(e =>
+    `<tr><td>${e.chord}</td><td>${e.degree}</td><td>${e.reason}</td></tr>`).join("");
+  document.getElementById("music").innerHTML =
+    "<tr><th>音の特徴</th><th>値</th><th>反映先</th><th>内訳</th></tr>" +
+    d.musicReasons.map(m => `<tr><td>${m.label}</td><td>${m.value.toFixed(2)}</td><td>${m.effect}</td><td>` +
+      m.contributions.map(c => `${c.label} ${c.delta >= 0 ? "+" : ""}${c.delta.toFixed(2)}`).join("、") +
+      (m.adjust ? `、ボタン ${m.adjust >= 0 ? "+" : ""}${m.adjust.toFixed(2)}` : "") + "</td></tr>").join("");
+  document.getElementById("disclaimer").textContent = d.disclaimer;
+}
+
+// ---- 簡易ピアノ（Web Audio） ----
+let ctx = null;
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function playNote(c, out, midi, start, dur) {
+  const env = c.createGain();
+  env.gain.setValueAtTime(0.0001, start);
+  env.gain.exponentialRampToValueAtTime(midi < 48 ? 0.16 : 0.12, start + 0.01);
+  env.gain.setTargetAtTime(0.03, start + 0.01, 0.7);          // 鍵盤を押したあと自然に減衰
+  env.gain.setTargetAtTime(0.0001, start + dur, 0.15);       // 離したあと
+  env.connect(out);
+  for (const [type, mul, vol] of [["triangle", 1, 1], ["sine", 2, 0.25], ["sine", 3, 0.08]]) {
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.value = midiToFreq(midi) * mul;
+    g.gain.value = vol;
+    osc.connect(g).connect(env);
+    osc.start(start);
+    osc.stop(start + dur + 1.0);
+  }
+}
+function play(d) {
+  if (!d) return;
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  const comp = ctx.createDynamicsCompressor();
+  comp.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.1;
+  d.notes.forEach((n, i) => {
+    n.midi.forEach(m => playNote(ctx, comp, m, t0 + n.time, n.duration));
+    setTimeout(() => {
+      document.querySelectorAll(".chord").forEach(el => el.classList.remove("on"));
+      document.getElementById("c" + i)?.classList.add("on");
+    }, (n.time + 0.1) * 1000);
+  });
+  const end = d.notes[d.notes.length - 1];
+  setTimeout(() => document.querySelectorAll(".chord").forEach(el => el.classList.remove("on")),
+    (end.time + end.duration + 0.2) * 1000);
+}
+
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+  const p = b.dataset.preset;
+  answers = p === "random" ? randomAnswers() : makeAnswers(PRESETS[p]);
+  generate();
+});
+document.querySelectorAll("[data-adjust]").forEach(b => b.onclick = () =>
+  generate({ seed: current?.seed, adjust: b.dataset.adjust }));
+document.getElementById("again").onclick = () => generate();
+document.getElementById("play").onclick = () => play(current);
+generate();
+</script>
+</body>
+</html>

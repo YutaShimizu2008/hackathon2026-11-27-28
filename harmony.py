@@ -164,8 +164,15 @@ def measure(funcs: list[str]) -> tuple[float, float]:
     return tonic, surprise
 
 
+def ping_pong(funcs: list[str]) -> int:
+    """A→B→A→B のような行ったり来たりの回数。多いと単調に聞こえる。"""
+    return sum(1 for i in range(3, len(funcs))
+               if funcs[i] == funcs[i - 2] and funcs[i - 1] == funcs[i - 3])
+
+
 def choose_skeleton(axes: dict[str, float], length: int, cadence, mode: str,
-                    rng: random.Random) -> list[str]:
+                    rng: random.Random, avoid: list[str] | None = None) -> list[str]:
+    """候補を作って目標に一番近いものを選ぶ。avoid と同じ骨格は選ばない（再生成ボタン用）。"""
     table = build_transitions(axes["stability"], axes["novelty"], mode)
     target_tonic = 0.2 + 0.25 * axes["stability"]
     target_surprise = 0.9 * axes["novelty"]
@@ -174,10 +181,11 @@ def choose_skeleton(axes: dict[str, float], length: int, cadence, mode: str,
     made = 0
     for _ in range(N_CANDIDATES * 20):
         cand = _walk(length, cadence, table, rng)
-        if cand is None:
+        if cand is None or cand == avoid:
             continue
         tonic, surprise = measure(cand)
-        score = abs(tonic - target_tonic) + abs(surprise - target_surprise) + rng.random() * 0.03
+        score = (abs(tonic - target_tonic) + abs(surprise - target_surprise)
+                 + 0.15 * ping_pong(cand) + rng.random() * 0.03)
         if best_score is None or score < best_score:
             best, best_score = cand, score
         made += 1
@@ -237,15 +245,17 @@ def _upper_candidates(pcs: list[int]) -> list[list[int]]:
     return out
 
 
-def voice(root_pc: int, suffix: str, prev_upper: list[int] | None) -> list[int]:
-    """低音に根音、上に残りの音。前の和音から一番動きが少ない形を選ぶ。"""
+def voice(root_pc: int, suffix: str, prev_upper: list[int] | None, center_target: float = 62) -> list[int]:
+    """低音に根音、上に残りの音。前の和音から一番動きが少ない形を選ぶ。
+    center_target: 上の声部の中心の高さ（明るいほど高い音域で鳴らす）
+    """
     intervals = INTERVALS[suffix]
     pcs = [(root_pc + i) % 12 for i in intervals]
     upper_pcs = pcs if len(pcs) == 3 else pcs[1:]
     bass = 36 + root_pc
 
     def cost(notes):
-        center = abs(sum(notes) / len(notes) - 62)
+        center = abs(sum(notes) / len(notes) - center_target)
         if prev_upper is None:
             return center
         move = sum(min(abs(n - p) for p in prev_upper) for n in notes)
@@ -257,16 +267,17 @@ def voice(root_pc: int, suffix: str, prev_upper: list[int] | None) -> list[int]:
 
 # ---------- まとめ ----------
 
-def generate(axes: dict[str, float], rng: random.Random) -> dict:
+def generate(axes: dict[str, float], rng: random.Random, avoid: list[str] | None = None) -> dict:
     mode = choose_mode(axes["valence"])
     key = rng.choice(MAJOR_KEYS if mode == "major" else MINOR_KEYS)
     key_pc = KEY_PC[key]
     tempo = choose_tempo(axes["arousal"])
     length, beats = choose_shape(axes["arousal"], axes["novelty"])
     cadence = choose_cadence(axes["stability"], axes["novelty"], mode, rng)
-    skeleton = choose_skeleton(axes, length, cadence, mode, rng)
+    skeleton = choose_skeleton(axes, length, cadence, mode, rng, avoid)
 
     sec_per_chord = beats * 60 / tempo
+    center_target = 62 + (axes["valence"] - 0.5) * 10  # 明るいほど高い音域
     chords, labels, degrees, suffixes, notes = [], [], [], [], []
     prev_upper = None
     for i, func in enumerate(skeleton):
@@ -274,7 +285,7 @@ def generate(axes: dict[str, float], rng: random.Random) -> dict:
         is_last = i == len(skeleton) - 1
         suffix = chord_suffix(func, triad, axes, mode, is_last)
         root_pc = (key_pc + offset) % 12
-        midi = voice(root_pc, suffix, prev_upper)
+        midi = voice(root_pc, suffix, prev_upper, center_target)
         prev_upper = midi[1:]
 
         chords.append(note_name(root_pc, mode, key, func) + suffix)
