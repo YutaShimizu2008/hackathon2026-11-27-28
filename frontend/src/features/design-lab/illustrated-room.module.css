@@ -1,0 +1,73 @@
+.roomHero {
+  overflow: hidden;
+  color: var(--lab-ink);
+  background: var(--lab-bg);
+}
+
+.roomHero > *:not(.illustratedRoom) { position: relative; z-index: 3; }
+.roomHero h2, .roomHero > p, .roomHero > small { color: var(--lab-ink) !important; text-shadow: none; }
+.illustratedRoom { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.illustratedRoom::before { content: ""; position: absolute; right: 3%; bottom: 3%; width: 67%; height: 76%; border: 5px solid #713e39; border-radius: 48% 48% 4% 4%; background: #f8c8b4; box-shadow: inset 0 -90px #ca765d; }
+.roomSun { position: absolute; right: 11%; top: 10%; width: 16%; aspect-ratio: 1; border-radius: 50%; background: #ffd36e; }
+.recordShelf { position: absolute; right: 6%; bottom: 25%; display: grid; grid-template-columns: repeat(9, 1fr); align-items: end; gap: 3px; width: 44%; height: 46%; padding: 12px 12px 16px; border: 7px solid #713e39; background: #e69873; box-shadow: inset 0 -7px #713e39; }
+.recordShelf::before { content: ""; position: absolute; left: 0; right: 0; top: 47%; height: 7px; background: #713e39; }
+.recordShelf i { display: block; height: 44%; border: 2px solid #713e39; background: #f15b5d; }
+.recordShelf i:nth-child(3n) { height: 72%; background: #f4c95d; }
+.recordShelf i:nth-child(4n) { height: 58%; background: #60a99c; }
+.recordShelf i:nth-child(n+10) { height: 78%; }
+.recordShelf i:nth-child(5n) { background: #5577a8; }
+.turntable { position: absolute; right: 45%; bottom: 22%; width: 19%; height: 11%; border: 5px solid #713e39; border-radius: 5px; background: #efddbd; }
+.turntable::before { content: ""; position: absolute; left: 9%; top: -74%; width: 62%; aspect-ratio: 1; border: 5px solid #713e39; border-radius: 50%; background: #39303d; box-shadow: inset 0 0 0 18px #ef715f, inset 0 0 0 23px #39303d; }
+.turntable i { position: absolute; right: 12%; top: 16%; width: 27%; height: 5px; transform: rotate(-48deg); transform-origin: right; background: #713e39; }
+.speaker { position: absolute; right: 7%; bottom: 6%; width: 15%; height: 19%; border: 6px solid #713e39; border-radius: 6px; background: #588b79; }
+.speaker i { position: absolute; left: 50%; width: 42%; aspect-ratio: 1; transform: translateX(-50%); border: 4px solid #713e39; border-radius: 50%; background: #f3c974; }
+.speaker i:first-child { top: 9%; width: 27%; }
+.speaker i:last-child { bottom: 8%; }
+.amp { position: absolute; right: 25%; bottom: 7%; width: 24%; height: 14%; border: 6px solid #713e39; border-radius: 6px; background: #f1d8a8; box-shadow: inset 0 -18px #6aa092; }
+.amp::before { content: ""; position: absolute; left: 8%; right: 8%; top: 18%; height: 5px; background: #713e39; }
+.amp i, .amp span { position: absolute; top: 8%; width: 8px; aspect-ratio: 1; border: 2px solid #713e39; border-radius: 50%; background: #f15b5d; }
+.amp i { left: 15%; }
+.amp span { left: 30%; background: #f3c974; }
+.amp span:last-child { left: 44%; background: #69a699; }
+.floorRecord { position: absolute; right: 48%; bottom: -11%; width: 24%; aspect-ratio: 1; border: 5px solid #713e39; border-radius: 50%; background: #38313d; transform: rotate(-12deg); }
+.floorRecord::before, .floorRecord::after { content: ""; position: absolute; inset: 23%; border: 2px solid #ef826e; border-radius: 50%; }
+.floorRecord::after { inset: 43%; background: #f3c974; border-color: #713e39; }
+.wallRecords { position: absolute; right: 8%; top: 8%; display: flex; gap: 10px; z-index: 1; }
+.wallRecords i { width: 36px; aspect-ratio: 1; border: 3px solid #713e39; border-radius: 50%; background: #38313d; box-shadow: inset 0 0 0 10px #ef826e, inset 0 0 0 13px #38313d; }
+.wallRecords i:nth-child(2n) { box-shadow: inset 0 0 0 10px #69a699, inset 0 0 0 13px #38313d; }
+.wallRecords i:nth-child(3n) { box-shadow: inset 0 0 0 10px #f3c974, inset 0 0 0 13px #38313d; }
+.secondAmp { position: absolute; right: 47%; bottom: 7%; width: 15%; height: 20%; border: 6px solid #713e39; border-radius: 6px; background: #5577a8; }
+.secondAmp i { position: absolute; left: 50%; width: 44%; aspect-ratio: 1; transform: translateX(-50%); border: 4px solid #713e39; border-radius: 50%; background: #f3c974; }
+.secondAmp i:first-child { top: 8%; width: 28%; }
+.secondAmp i:last-child { bottom: 8%; }
+.recordVariant .secondAmp { display: none; }
+.ampVariant .wallRecords i:nth-child(n+4) { display: none; }
+.ampVariant .recordShelf { width: 34%; }
+.ampVariant .amp { right: 22%; width: 28%; height: 17%; }
+
+.generatedLogo { display: block; width: clamp(130px, 19vw, 270px); height: auto; object-fit: contain; }
+.assetComposition { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.assetComposition img { position: absolute; width: auto; height: auto; object-fit: contain; }
+.recordAsset { z-index: 1; }
+.jacketAsset { z-index: 2; }
+.half .recordAsset { left: -46%; top: -48%; width: 112%; }
+.half .jacketAsset { display: none; }
+.sleeve .recordAsset { right: -2%; bottom: 2%; width: 48%; }
+.sleeve .jacketAsset { right: 26%; bottom: 2%; width: 48%; }
+.center .recordAsset { left: 5%; top: -42%; width: 88%; opacity: .42; }
+.center .jacketAsset { display: none; }
+.corner .recordAsset { right: -4%; bottom: -10%; width: 49%; transform: rotate(7deg); }
+.corner .jacketAsset { right: 35%; bottom: -4%; width: 49%; transform: rotate(-4deg); }
+
+@media (max-width: 600px) {
+  .recordShelf { right: -8%; width: 60%; }
+  .turntable { right: 44%; width: 25%; }
+  .speaker { right: 2%; width: 20%; }
+  .amp { right: 25%; width: 31%; }
+  .floorRecord { right: 49%; width: 34%; }
+  .illustratedRoom::before { right: -12%; width: 84%; }
+  .wallRecords { right: 1%; gap: 5px; }
+  .wallRecords i { width: 25px; }
+  .half .recordAsset { left: -54%; top: -5%; width: 122%; }
+  .sleeve .recordAsset, .sleeve .jacketAsset, .corner .recordAsset, .corner .jacketAsset { width: 62%; }
+}

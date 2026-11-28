@@ -1,0 +1,98 @@
+.artwork {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.artwork > div {
+  position: absolute;
+}
+
+.recordHero > *:not(.artwork) {
+  position: relative;
+  z-index: 3;
+}
+
+.imageLogo {
+  display: block;
+  width: clamp(150px, 20vw, 280px);
+  height: auto;
+  margin-right: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.copyOnVinyl h2,
+.copyOnVinyl > p,
+.copyOnVinyl > small,
+.copyOnVinyl > div:first-child {
+  color: #fff0d5 !important;
+  text-shadow: 0 2px 18px #210d08b8;
+}
+
+.half {
+  left: -50%;
+  top: -18%;
+  width: 120%;
+  aspect-ratio: 1;
+  opacity: .88;
+}
+
+.half > div:first-child { inset: 0; width: 100%; height: 100%; }
+.half > div:last-child { display: none; }
+
+.bottom {
+  right: -12%;
+  bottom: -34%;
+  width: min(66%, 700px);
+  aspect-ratio: 1;
+  opacity: .94;
+  transform: rotate(8deg);
+}
+
+.bottom > div:first-child { inset: 0; width: 100%; height: 100%; }
+.bottom > div:last-child { display: none; }
+
+.sleeve {
+  right: -3%;
+  bottom: 4%;
+  width: min(58%, 620px);
+  aspect-ratio: 1.45;
+  opacity: .94;
+}
+
+.sleeve > div:first-child { right: 0; top: 0; width: 70%; aspect-ratio: 1; z-index: 1; }
+.sleeve > div:last-child { left: 0; bottom: 0; width: 70%; aspect-ratio: 1; z-index: 2; }
+
+.center {
+  left: 7%;
+  top: -41%;
+  width: 86%;
+  aspect-ratio: 1;
+  opacity: .3;
+}
+
+.center > div:first-child { inset: 0; width: 100%; height: 100%; }
+.center > div:last-child { display: none; }
+
+.corner {
+  right: -7%;
+  bottom: -13%;
+  width: min(90%, 960px);
+  aspect-ratio: 1.72;
+  opacity: .94;
+}
+
+.corner > div:first-child { right: 10%; top: -2%; width: 56%; aspect-ratio: 1; transform: rotate(5deg); z-index: 2; }
+.corner > div:last-child { left: -8%; bottom: -3%; width: 56%; aspect-ratio: 1; transform: rotate(-4deg); z-index: 1; justify-content: flex-start; overflow: hidden; padding: 11% 8%; }
+.jacketTitle { display: grid; width: max-content; margin-left: -16%; color: #fff5df; font-family: var(--lab-display); font-weight: 800; line-height: .78; letter-spacing: -.06em; white-space: nowrap; }
+.jacketTitle small { margin: 0 0 8px 4%; font-size: clamp(12px, 1.4vw, 19px); letter-spacing: .3em; }
+.jacketTitle strong { font-size: clamp(40px, 6vw, 82px); }
+
+@media (max-width: 600px) {
+  .half { left: -58%; top: -4%; width: 130%; }
+  .bottom { right: -24%; bottom: -16%; width: 92%; }
+  .sleeve { right: -18%; bottom: 1%; width: 88%; }
+  .center { left: -3%; top: 0; width: 106%; }
+  .corner { right: -32%; bottom: -5%; width: 128%; }
+}

@@ -11,7 +11,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-- 画面: http://127.0.0.1:8000
+- 画面: http://127.0.0.1:8000（frontend/ を書き出したもの）
 - 動作確認ページ: http://127.0.0.1:8000/dev
 - API: http://127.0.0.1:8000/docs
 
@@ -37,7 +37,8 @@ uvicorn main:app --reload
 | explain.py | タイトル、説明文、どの性格がどの響きに反映されたか |
 | engine.py | 全体をつなぐ。seed による再現、再生成ボタン、AIの数字を足す順番 |
 | main.py | API（/api/generate）と画面の配信 |
-| static/ | フロントの画面（ビルド結果を入れる） |
+| frontend/ | フロントのソース（Next.js）。`npm run build:static` で static/ に書き出す |
+| static/ | フロントの書き出し結果。Python がそのまま配信する |
 | dev/ | 動作確認ページ |
 
 APIの詳しい形は API_CONTRACT.md。
