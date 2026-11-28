@@ -1,0 +1,14 @@
+body,
+button,
+textarea {
+  font-family: "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.hero h1,
+.question-card h1,
+.result-heading h1,
+.loading h1,
+.personality-section h2,
+.adjust-section h2 {
+  font-family: "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}

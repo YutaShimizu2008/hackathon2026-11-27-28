@@ -1,0 +1,45 @@
+.resultScreen {
+  background: linear-gradient(135deg, var(--lab-surface), var(--lab-bg)) !important;
+}
+
+.chordFlow {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  align-self: stretch;
+  gap: 12px;
+  border: 0 !important;
+}
+
+.chordFlow > div {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  min-height: 72px !important;
+  padding: 12px 18px !important;
+  border: 1px solid var(--lab-border) !important;
+  border-radius: var(--lab-radius);
+  background: var(--lab-surface) !important;
+}
+
+.chordFlow > div:not(:last-child)::after {
+  content: "↓";
+  position: absolute;
+  left: 20px;
+  bottom: -18px;
+  z-index: 2;
+  color: var(--lab-accent);
+  background: transparent;
+  font-weight: 800;
+}
+
+.chordFlow strong {
+  font-size: clamp(22px, 3vw, 34px) !important;
+}
+
+.chordFlow small {
+  color: var(--lab-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
