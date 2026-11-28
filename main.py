@@ -30,6 +30,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def no_cache_html(request, call_next):
+    """HTMLは毎回サーバーに「変わっていないか」を確認させる（no-cache = 保存してよいが、使う前に必ず確認）。
+    こうしないと、画面を更新してもブラウザが古いHTMLを使い続けることがある。
+    JS・CSS（_next/static/...）はファイル名に中身のハッシュが入っているので、HTMLさえ新しければ新しいものが読まれる。"""
+    response = await call_next(request)
+    if response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 # 5段階の回答: 1=全く当てはまらない 〜 5=とても当てはまる
 Likert = Annotated[int, Field(ge=1, le=5)]
 

@@ -3,6 +3,8 @@
 AIに文章を作らせず、生成に使った値からテンプレートで組み立てる。
 表示されるコード名や数値は、すべて実際の生成結果から来ている。
 """
+import arrange
+import harmony
 
 TRAIT_LABELS = {
     "openness": "開放性",
@@ -55,29 +57,47 @@ def make_title(axes: dict[str, float]) -> str:
     return adj + noun
 
 
+# 終わり方（harmony.ENDINGS）ごとの言葉。後半「後半は〜」につながる形
+ENDING_TEXT = {
+    "stable": "王道の流れで、安心できる場所へしっかり帰ります",
+    "middle": "まっすぐ主和音へ戻って、きれいに着地します",
+    "borrowed": "思いがけない道を通って、主和音へ帰ってきます",
+    "plagal": "少し切なさを残しながら、やわらかく着地します",
+}
+
+# 終わり方の1つ目のコードに付ける理由（コードの度数は harmony.ENDINGS と同じ並び）
+ENDING_REASON = {
+    "major": {
+        "stable": "安定性が高いので、IIm7→V7→I の王道の流れで終わります",
+        "middle": "IV→V7→I の、いちばん素直な終わり方です",
+        "borrowed": "意外性が高いので、同主短調から借りた♭VI→♭VII を通り、ドミナントを使わずに主和音へ帰ります",
+        "plagal": "安定性も意外性も低めなので、IV→IVm→I で少し切なさを残して着地します",
+    },
+    "minor": {
+        "stable": "安定性が高いので、♭VI→V7→Im のしっかりした流れで終わります",
+        "middle": "IVm→V7→Im の、いちばん素直な終わり方です",
+        "borrowed": "意外性が高いので、♭VI→♭VII を通り、ドミナントを使わずに主和音へ帰ります",
+        "plagal": "安定性も意外性も低めなので、同主長調から借りたIV→IVm→Im でやわらかく着地します",
+    },
+}
+
+PLAY_STYLE_TEXT = {"arpeggio": "分散和音で弾く", "held": "和音を伸ばして弾く", "beat": "拍ごとに刻む"}
+
+
 def _ending(prog: dict) -> str:
-    last2 = prog["skeleton"][-2:]
-    if last2[1] != "T":
-        return "答えを言い切らないまま終わります"
-    if last2[0] == "D":
-        return "安心できる場所へしっかり戻ります"
-    return "やわらかく着地します"
+    return ENDING_TEXT[prog["ending"]]
 
 
 def make_summary(prog: dict, axes: dict[str, float]) -> str:
     pace = "軽やかなテンポで" if axes["arousal"] >= 0.6 else ("ゆったりと" if axes["arousal"] < 0.4 else "")
-    start = "落ち着いた場所から始まり"
-    skeleton = prog["skeleton"]
-    borrowed = sum(f in ("B1", "B2") for f in skeleton)
+    question = prog["skeleton"][:4]
+    borrowed = sum(f in harmony.BORROWED for f in question)
     if borrowed:
         shade = "思いがけない光が差して" if prog["mode"] == "minor" else "予想外の陰りを通って"
-        middle = ("一度だけ" if borrowed == 1 else "何度か") + shade
-    elif len(skeleton) >= 6:
-        middle = "いくつもの景色を巡って"
+        first = "前半は" + ("一度だけ" if borrowed == 1 else "何度か") + shade + "問いかけるように立ち止まり"
     else:
-        middle = "まっすぐ進んで"
-    parts = [p for p in (pace + start, middle, _ending(prog)) if p]
-    return "、".join(parts) + "。"
+        first = "前半は問いかけるように立ち止まり"
+    return f"{pace}落ち着いた場所から始まり、{first}、後半は{_ending(prog)}。"
 
 
 def chord_reasons(prog: dict, axes: dict[str, float]) -> list[dict]:
@@ -95,49 +115,51 @@ def chord_reasons(prog: dict, axes: dict[str, float]) -> list[dict]:
         first += "。7thを足して柔らかくしています"
     add(0, first)
 
-    for i in range(1, len(skeleton)):
+    # 前半の真ん中（1, 2番目）
+    for i in (1, 2):
         f, prev = skeleton[i], skeleton[i - 1]
-        is_last = i == len(skeleton) - 1
         if f == "B1":
-            text = ("意外性が高いので、同主長調から借りたIVで光を差し込みました" if mode == "minor"
-                    else "意外性が高いので、同主短調から借りたIVmで一瞬だけ陰りを入れました")
-            add(i, text)
+            add(i, "意外性が高いので、同主長調から借りたIVで光を差し込みました" if mode == "minor"
+                else "意外性が高いので、同主短調から借りたIVmで一瞬だけ陰りを入れました")
         elif f == "B2":
-            text = ("意外性が高いので、ナポリの和音（♭II）でドラマチックに揺らしました" if mode == "minor"
-                    else "意外性が高いので、同主短調から借りた♭VIで景色をがらっと変えました")
-            add(i, text)
+            add(i, "意外性が高いので、ナポリの和音（♭II）でドラマチックに揺らしました" if mode == "minor"
+                else "意外性が高いので、同主短調から借りた♭VIで景色をがらっと変えました")
         elif f == "Dp":
             add(i, "少しだけ寄り道する和音です")
-        elif suffixes[i] == "7sus4":
-            add(i, "安定性が低めなので、解決しきらないsus4の響きにしました")
         elif prev == "D" and f != "T":
-            if is_last:
-                add(i, "主和音に戻ると見せかけて別の和音で終わる「偽終止」。安定性が低めなので言い切らない終わり方にしました")
-            else:
-                add(i, "主和音に戻ると見せかけて別の和音へ進む「偽終止」です")
-        elif is_last and f == "T":
-            if prev == "D":
-                add(i, "ドミナントの緊張から主和音へ戻る「全終止」。安心して終わります")
-            else:
-                add(i, "サブドミナントから主和音へやわらかく戻る「変終止」です")
+            add(i, "主和音に戻ると見せかけて別の和音へ進む「偽終止」です")
+
+    half = "前半はドミナントで止めて、問いかけるように区切ります（半終止）"
+    if suffixes[3] == "7sus4":
+        half += "。安定性が低めなので、解決しきらないsus4の響きで答えを待ちます"
+    add(3, half)
+    add(4, "後半は前半と同じ主和音から、答えるように始め直します")
+    add(5, ENDING_REASON[mode][prog["ending"]])
+    add(7, "最後は主和音へ。一番上の音も主音にして、言い切って終わります")
     return reasons
 
 
 def _effect(axis: str, prog: dict, axes: dict[str, float]) -> str:
     if axis == "arousal":
-        return f"テンポ{prog['tempo']}BPM、コードは{prog['beatsPerChord']}拍ごとに切り替え"
+        text = f"テンポ{prog['tempo']}BPM、コードは{prog['beatsPerChord']}拍ごとに切り替え、"
+        text += PLAY_STYLE_TEXT[arrange.play_style(axes["arousal"])]
+        if prog["beatsPerChord"] == arrange.REPEAT_IF_BEATS:
+            text += "（進行を2回くり返す）"
+        return text
     if axis == "valence":
         return "長調（明るい響き）" if prog["mode"] == "major" else "短調（しっとりした響き）"
     if axis == "depth":
         suffixes = prog["suffixes"]
-        if any(s in ("maj9", "m9", "9") for s in suffixes):
+        if any(s in ("maj9", "m9", "9", "69") for s in suffixes):
             return "9thまで重ねた奥行きのある響き"
-        if any(s in ("maj7", "m7", "7", "m6", "7sus4") for s in suffixes):
+        if any(s in ("maj7", "m7", "7", "m6", "7sus4", "6") for s in suffixes):
             return "7thを重ねた柔らかい響き"
         return "三和音中心のシンプルな響き"
     if axis == "stability":
+        if prog["ending"] == "borrowed":
+            return "最後は必ず主和音に戻る（終わり方は意外性で決まった）"
         return _ending(prog)
-    borrowed = sum(f in ("B1", "B2") for f in prog["skeleton"])
+    borrowed = sum(f in harmony.BORROWED for f in prog["skeleton"])
     return f"調の外から借りた和音を{borrowed}つ" if borrowed else "調の中の和音だけで素直に進む"
 
 

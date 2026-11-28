@@ -189,17 +189,21 @@ function play(d) {
   const comp = ctx.createDynamicsCompressor();
   comp.connect(ctx.destination);
   const t0 = ctx.currentTime + 0.1;
-  // 音は events（分散和音・刻み）で鳴らし、コードの光らせ方は notes（1コード1つ）の時間で決める
-  d.events.forEach(e => e.midi.forEach(m => playNote(ctx, comp, m, t0 + e.time, e.duration, e.velocity)));
-  d.notes.forEach((n, i) => {
+  // 音もコードの光らせ方も events で決める。進行を2回弾く人がいるので、
+  // 「index が前の音と変わったところ」でそのコードを光らせる（各コードの最初の1回だけだと、2回目が光らない）
+  let prevIndex = null;
+  d.events.forEach(e => {
+    e.midi.forEach(m => playNote(ctx, comp, m, t0 + e.time, e.duration, e.velocity));
+    if (e.index === prevIndex) return;
+    prevIndex = e.index;
     setTimeout(() => {
       document.querySelectorAll(".chord").forEach(el => el.classList.remove("on"));
-      document.getElementById("c" + i)?.classList.add("on");
-    }, (n.time + 0.1) * 1000);
+      document.getElementById("c" + e.index)?.classList.add("on");
+    }, (e.time + 0.1) * 1000);
   });
-  const end = d.notes[d.notes.length - 1];
+  const end = Math.max(...d.events.map(e => e.time + e.duration));
   setTimeout(() => document.querySelectorAll(".chord").forEach(el => el.classList.remove("on")),
-    (end.time + end.duration + 0.2) * 1000);
+    (end + 0.2) * 1000);
 }
 
 document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {

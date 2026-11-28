@@ -1,6 +1,6 @@
 {
   "title": "静かな詩人",
-  "summary": "ゆったりと落ち着いた場所から始まり、一度だけ思いがけない光が差して、やわらかく着地します。",
+  "summary": "ゆったりと落ち着いた場所から始まり、前半は一度だけ思いがけない光が差して問いかけるように立ち止まり、後半は思いがけない道を通って、主和音へ帰ってきます。",
   "personalityFeatures": {
     "openness": 0.833,
     "extraversion": 0.333,
@@ -20,26 +20,32 @@
   "tempo": 76,
   "functionalHarmony": [
     "T",
-    "D",
-    "Sp",
-    "S",
+    "Tp",
     "S+",
+    "D",
+    "T",
+    "Sp",
+    "Dp",
     "T"
   ],
   "degrees": [
     "Im",
-    "V",
-    "♭VI",
-    "IVm",
+    "♭III",
     "IV",
+    "V",
+    "Im",
+    "♭VI",
+    "♭VII",
     "Im"
   ],
   "chords": [
     "Cm9",
-    "G7",
-    "Abmaj9",
-    "Fm9",
+    "Ebmaj9",
     "F7",
+    "G7",
+    "Cm9",
+    "Abmaj9",
+    "Bb7",
     "Cm9"
   ],
   "notes": [
@@ -58,6 +64,27 @@
       "time": 3.158,
       "duration": 3.158,
       "midi": [
+        39,
+        55,
+        58,
+        62,
+        65
+      ]
+    },
+    {
+      "time": 6.316,
+      "duration": 3.158,
+      "midi": [
+        41,
+        57,
+        60,
+        63
+      ]
+    },
+    {
+      "time": 9.474,
+      "duration": 3.158,
+      "midi": [
         43,
         59,
         62,
@@ -65,7 +92,18 @@
       ]
     },
     {
-      "time": 6.316,
+      "time": 12.632,
+      "duration": 3.158,
+      "midi": [
+        36,
+        58,
+        62,
+        63,
+        67
+      ]
+    },
+    {
+      "time": 15.789,
       "duration": 3.158,
       "midi": [
         44,
@@ -76,35 +114,25 @@
       ]
     },
     {
-      "time": 9.474,
-      "duration": 3.158,
+      "time": 18.947,
+      "duration": 3.474,
       "midi": [
-        41,
-        60,
-        63,
-        67,
+        46,
+        62,
+        65,
         68
       ]
     },
     {
-      "time": 12.632,
-      "duration": 3.158,
-      "midi": [
-        41,
-        60,
-        63,
-        69
-      ]
-    },
-    {
-      "time": 15.789,
-      "duration": 6.316,
+      "time": 22.421,
+      "duration": 7.895,
       "midi": [
         36,
         62,
         63,
         67,
-        70
+        70,
+        72
       ]
     }
   ],
@@ -164,8 +192,8 @@
       "index": 0
     },
     {
-      "time": 2.368,
-      "duration": 0.79,
+      "time": 2.369,
+      "duration": 0.789,
       "midi": [
         58
       ],
@@ -185,58 +213,31 @@
       "time": 3.158,
       "duration": 3.158,
       "midi": [
-        43
+        39
       ],
       "velocity": 0.7,
       "index": 1
     },
     {
       "time": 3.553,
-      "duration": 1.579,
+      "duration": 2.368,
       "midi": [
-        59
+        55
       ],
       "velocity": 0.5,
       "index": 1
     },
     {
       "time": 3.947,
-      "duration": 0.789,
+      "duration": 1.579,
       "midi": [
-        62
+        58
       ],
       "velocity": 0.5,
       "index": 1
     },
     {
       "time": 4.342,
-      "duration": 1.579,
-      "midi": [
-        65
-      ],
-      "velocity": 0.5,
-      "index": 1
-    },
-    {
-      "time": 4.737,
-      "duration": 0.789,
-      "midi": [
-        62
-      ],
-      "velocity": 0.5,
-      "index": 1
-    },
-    {
-      "time": 5.132,
-      "duration": 1.184,
-      "midi": [
-        59
-      ],
-      "velocity": 0.5,
-      "index": 1
-    },
-    {
-      "time": 5.526,
       "duration": 0.79,
       "midi": [
         62
@@ -245,10 +246,37 @@
       "index": 1
     },
     {
+      "time": 4.737,
+      "duration": 1.579,
+      "midi": [
+        65
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 5.132,
+      "duration": 1.184,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 5.527,
+      "duration": 0.789,
+      "midi": [
+        58
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
       "time": 5.921,
       "duration": 0.395,
       "midi": [
-        65
+        55
       ],
       "velocity": 0.5,
       "index": 1
@@ -257,23 +285,23 @@
       "time": 6.316,
       "duration": 3.158,
       "midi": [
-        44
+        41
       ],
       "velocity": 0.7,
       "index": 2
     },
     {
       "time": 6.711,
-      "duration": 2.368,
+      "duration": 1.579,
       "midi": [
-        58
+        57
       ],
       "velocity": 0.5,
       "index": 2
     },
     {
-      "time": 7.105,
-      "duration": 1.579,
+      "time": 7.106,
+      "duration": 0.789,
       "midi": [
         60
       ],
@@ -282,7 +310,7 @@
     },
     {
       "time": 7.5,
-      "duration": 0.789,
+      "duration": 1.579,
       "midi": [
         63
       ],
@@ -291,9 +319,9 @@
     },
     {
       "time": 7.895,
-      "duration": 1.579,
+      "duration": 0.79,
       "midi": [
-        67
+        60
       ],
       "velocity": 0.5,
       "index": 2
@@ -302,7 +330,7 @@
       "time": 8.29,
       "duration": 1.184,
       "midi": [
-        63
+        57
       ],
       "velocity": 0.5,
       "index": 2
@@ -320,7 +348,7 @@
       "time": 9.079,
       "duration": 0.395,
       "midi": [
-        58
+        63
       ],
       "velocity": 0.5,
       "index": 2
@@ -329,43 +357,43 @@
       "time": 9.474,
       "duration": 3.158,
       "midi": [
-        41
+        43
       ],
       "velocity": 0.7,
       "index": 3
     },
     {
       "time": 9.869,
-      "duration": 2.368,
+      "duration": 1.579,
       "midi": [
-        60
+        59
       ],
       "velocity": 0.5,
       "index": 3
     },
     {
-      "time": 10.263,
-      "duration": 1.579,
+      "time": 10.264,
+      "duration": 0.79,
       "midi": [
-        63
+        62
       ],
       "velocity": 0.5,
       "index": 3
     },
     {
       "time": 10.658,
-      "duration": 0.789,
+      "duration": 1.579,
       "midi": [
-        67
+        65
       ],
       "velocity": 0.5,
       "index": 3
     },
     {
       "time": 11.053,
-      "duration": 1.579,
+      "duration": 0.79,
       "midi": [
-        68
+        62
       ],
       "velocity": 0.5,
       "index": 3
@@ -374,16 +402,16 @@
       "time": 11.448,
       "duration": 1.184,
       "midi": [
-        67
+        59
       ],
       "velocity": 0.5,
       "index": 3
     },
     {
-      "time": 11.842,
-      "duration": 0.79,
+      "time": 11.843,
+      "duration": 0.789,
       "midi": [
-        63
+        62
       ],
       "velocity": 0.5,
       "index": 3
@@ -392,7 +420,7 @@
       "time": 12.237,
       "duration": 0.395,
       "midi": [
-        60
+        65
       ],
       "velocity": 0.5,
       "index": 3
@@ -401,58 +429,31 @@
       "time": 12.632,
       "duration": 3.158,
       "midi": [
-        41
+        36
       ],
       "velocity": 0.7,
       "index": 4
     },
     {
       "time": 13.027,
-      "duration": 1.579,
+      "duration": 2.368,
       "midi": [
-        60
+        58
       ],
       "velocity": 0.5,
       "index": 4
     },
     {
       "time": 13.421,
-      "duration": 0.789,
+      "duration": 1.579,
       "midi": [
-        63
+        62
       ],
       "velocity": 0.5,
       "index": 4
     },
     {
       "time": 13.816,
-      "duration": 1.579,
-      "midi": [
-        69
-      ],
-      "velocity": 0.5,
-      "index": 4
-    },
-    {
-      "time": 14.211,
-      "duration": 0.789,
-      "midi": [
-        63
-      ],
-      "velocity": 0.5,
-      "index": 4
-    },
-    {
-      "time": 14.606,
-      "duration": 1.184,
-      "midi": [
-        60
-      ],
-      "velocity": 0.5,
-      "index": 4
-    },
-    {
-      "time": 15.0,
       "duration": 0.79,
       "midi": [
         63
@@ -461,35 +462,71 @@
       "index": 4
     },
     {
+      "time": 14.211,
+      "duration": 1.579,
+      "midi": [
+        67
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 14.606,
+      "duration": 1.184,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 15.0,
+      "duration": 0.79,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
       "time": 15.395,
       "duration": 0.395,
       "midi": [
-        69
+        58
       ],
       "velocity": 0.5,
       "index": 4
     },
     {
       "time": 15.789,
-      "duration": 6.316,
+      "duration": 3.158,
       "midi": [
-        36
+        44
       ],
       "velocity": 0.7,
       "index": 5
     },
     {
       "time": 16.184,
-      "duration": 5.921,
+      "duration": 2.369,
       "midi": [
-        62
+        58
       ],
       "velocity": 0.5,
       "index": 5
     },
     {
       "time": 16.578,
-      "duration": 5.527,
+      "duration": 1.579,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 5
+    },
+    {
+      "time": 16.973,
+      "duration": 0.79,
       "midi": [
         63
       ],
@@ -497,8 +534,8 @@
       "index": 5
     },
     {
-      "time": 16.973,
-      "duration": 5.132,
+      "time": 17.368,
+      "duration": 1.579,
       "midi": [
         67
       ],
@@ -506,13 +543,157 @@
       "index": 5
     },
     {
-      "time": 17.368,
-      "duration": 4.737,
+      "time": 17.763,
+      "duration": 1.184,
       "midi": [
-        70
+        63
       ],
       "velocity": 0.5,
       "index": 5
+    },
+    {
+      "time": 18.157,
+      "duration": 0.79,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 5
+    },
+    {
+      "time": 18.552,
+      "duration": 0.395,
+      "midi": [
+        58
+      ],
+      "velocity": 0.5,
+      "index": 5
+    },
+    {
+      "time": 18.947,
+      "duration": 3.474,
+      "midi": [
+        46
+      ],
+      "velocity": 0.7,
+      "index": 6
+    },
+    {
+      "time": 19.381,
+      "duration": 1.737,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 6
+    },
+    {
+      "time": 19.816,
+      "duration": 0.868,
+      "midi": [
+        65
+      ],
+      "velocity": 0.5,
+      "index": 6
+    },
+    {
+      "time": 20.25,
+      "duration": 1.737,
+      "midi": [
+        68
+      ],
+      "velocity": 0.5,
+      "index": 6
+    },
+    {
+      "time": 20.684,
+      "duration": 0.869,
+      "midi": [
+        65
+      ],
+      "velocity": 0.5,
+      "index": 6
+    },
+    {
+      "time": 21.118,
+      "duration": 1.303,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 6
+    },
+    {
+      "time": 21.552,
+      "duration": 0.869,
+      "midi": [
+        65
+      ],
+      "velocity": 0.5,
+      "index": 6
+    },
+    {
+      "time": 21.987,
+      "duration": 0.434,
+      "midi": [
+        68
+      ],
+      "velocity": 0.5,
+      "index": 6
+    },
+    {
+      "time": 22.421,
+      "duration": 7.895,
+      "midi": [
+        36
+      ],
+      "velocity": 0.7,
+      "index": 7
+    },
+    {
+      "time": 22.618,
+      "duration": 7.698,
+      "midi": [
+        62
+      ],
+      "velocity": 0.6,
+      "index": 7
+    },
+    {
+      "time": 22.816,
+      "duration": 7.5,
+      "midi": [
+        63
+      ],
+      "velocity": 0.6,
+      "index": 7
+    },
+    {
+      "time": 23.013,
+      "duration": 7.303,
+      "midi": [
+        67
+      ],
+      "velocity": 0.6,
+      "index": 7
+    },
+    {
+      "time": 23.21,
+      "duration": 7.106,
+      "midi": [
+        70
+      ],
+      "velocity": 0.6,
+      "index": 7
+    },
+    {
+      "time": 23.408,
+      "duration": 6.908,
+      "midi": [
+        72
+      ],
+      "velocity": 0.6,
+      "index": 7
     }
   ],
   "explanation": [
@@ -524,21 +705,33 @@
     },
     {
       "index": 2,
-      "chord": "Abmaj9",
-      "degree": "♭VI",
-      "reason": "主和音に戻ると見せかけて別の和音へ進む「偽終止」です"
-    },
-    {
-      "index": 4,
       "chord": "F7",
       "degree": "IV",
       "reason": "意外性が高いので、同主長調から借りたIVで光を差し込みました"
     },
     {
-      "index": 5,
+      "index": 3,
+      "chord": "G7",
+      "degree": "V",
+      "reason": "前半はドミナントで止めて、問いかけるように区切ります（半終止）"
+    },
+    {
+      "index": 4,
       "chord": "Cm9",
       "degree": "Im",
-      "reason": "サブドミナントから主和音へやわらかく戻る「変終止」です"
+      "reason": "後半は前半と同じ主和音から、答えるように始め直します"
+    },
+    {
+      "index": 5,
+      "chord": "Abmaj9",
+      "degree": "♭VI",
+      "reason": "意外性が高いので、♭VI→♭VII を通り、ドミナントを使わずに主和音へ帰ります"
+    },
+    {
+      "index": 7,
+      "chord": "Cm9",
+      "degree": "Im",
+      "reason": "最後は主和音へ。一番上の音も主音にして、言い切って終わります"
     }
   ],
   "musicReasons": [
@@ -546,7 +739,7 @@
       "axis": "arousal",
       "label": "活動性",
       "value": 0.225,
-      "effect": "テンポ76BPM、コードは4拍ごとに切り替え",
+      "effect": "テンポ76BPM、コードは4拍ごとに切り替え、分散和音で弾く",
       "contributions": [
         {
           "trait": "extraversion",
@@ -618,7 +811,7 @@
       "axis": "stability",
       "label": "安定性",
       "value": 0.55,
-      "effect": "やわらかく着地します",
+      "effect": "最後は必ず主和音に戻る（終わり方は意外性で決まった）",
       "contributions": [
         {
           "trait": "conscientiousness",

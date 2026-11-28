@@ -11,13 +11,17 @@ QUALITY = {
     "": {0, 4, 7}, "m": {0, 3, 7}, "maj7": {0, 4, 7, 11}, "m7": {0, 3, 7, 10},
     "7": {0, 4, 7, 10}, "maj9": {0, 2, 4, 7, 11}, "m9": {0, 2, 3, 7, 10},
     "9": {0, 2, 4, 7, 10}, "7sus4": {0, 5, 7, 10}, "m6": {0, 3, 7, 9},
+    "6": {0, 4, 7, 9}, "69": {0, 2, 4, 7, 9},  # 最後の主和音（主音を一番上に置くため）
 }
 LETTER = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
+# 最後は必ず主和音に戻る（偽終止で終わらない）
 ALLOWED_ENDINGS = {
-    ("D", "T"), ("S", "T"), ("Sm", "T"), ("S+", "T"),  # 全終止・変終止
-    ("D", "Tp"),  # 長調の偽終止
-    ("D", "Sp"),  # 短調の偽終止
+    ("D", "T"),     # 全終止（IIm7→V7→I、IV→V7→I。短調は ♭VI→V7→Im、IVm→V7→Im）
+    ("bVII", "T"),  # 長調: ♭VI→♭VII→I（同主短調から借用）
+    ("Dp", "T"),    # 短調: ♭VI→♭VII→Im
+    ("Sm", "T"),    # 長調: IV→IVm→I
+    ("S", "T"),     # 短調: IV→IVm→Im
 }
 
 
@@ -171,12 +175,13 @@ def test_three_profiles_are_distinguishable():
     assert len(sounds) == 3
 
 
-def test_stable_person_returns_home_and_free_person_does_not():
+def test_stable_person_ends_with_ii_v_i_and_free_person_avoids_the_dominant():
+    # 仕様変更: 全員が主和音に戻る。個性は最後の3コードの形で出す
     tidy = with_traits(conscientiousness="high", openness="low")
     free = with_traits(conscientiousness="low", openness="high")
     for s in range(10):
-        assert build_response(tidy, seed=s)["functionalHarmony"][-2:] == ["D", "T"]
-        assert build_response(free, seed=s)["functionalHarmony"][-1] != "T"
+        assert build_response(tidy, seed=s)["degrees"][-3:] == ["IIm", "V", "I"]
+        assert build_response(free, seed=s)["degrees"][-3:] == ["♭VI", "♭VII", "I"]
 
 
 def test_open_person_gets_more_borrowed_chords():

@@ -1,7 +1,9 @@
-"""freeText も instruction もないときの結果が、AI層を足す前と完全に同じかを確かめる。
+"""freeText も instruction もないときの結果が、保存した出力と完全に同じかを確かめる。
 
-tests/golden/no_ai.json は AI層を足す前のコード（commit e990de6）で作った出力。
-あとから足した項目（events, ai など）は比べない。今ある項目は1文字も変えない。
+tests/golden/no_ai.json の作り直しの記録:
+  1回目  AI層を足す前のコード（commit e990de6）で作成。AI層を足しても結果が変わらないことを確かめた
+  2回目  曲の形を「全員8コード・前半は半終止・最後は必ず主和音」に変えたので、新しい仕様で作り直した
+保存した後に足した項目は比べない。保存してある項目は1文字も変えない。
 
 意図して出力を変えたときだけ、作り直す:
   PowerShell: $env:UPDATE_GOLDEN = "1"; pytest tests/test_no_ai_regression.py; Remove-Item Env:UPDATE_GOLDEN
