@@ -12,6 +12,12 @@ TRAIT_LABELS = {
     "emotionalStability": "気持ちの安定",
 }
 
+# musicReasons の contributions に足す、文章から来た行（trait の欄に入れる）
+TEXT_LABELS = {
+    "freeText": "自由記述",
+    "instruction": "あなたの一言",
+}
+
 AXIS_LABELS = {
     "arousal": "活動性",
     "valence": "明るさ",
@@ -135,18 +141,24 @@ def _effect(axis: str, prog: dict, axes: dict[str, float]) -> str:
     return f"調の外から借りた和音を{borrowed}つ" if borrowed else "調の中の和音だけで素直に進む"
 
 
-def music_reasons(prog: dict, axes: dict[str, float], contributions: dict, adjust_delta: dict) -> list[dict]:
+def music_reasons(prog: dict, axes: dict[str, float], contributions: dict, adjust_delta: dict,
+                  text_delta: dict | None = None) -> list[dict]:
+    """text_delta: {"freeText" / "instruction": {軸: 実際に動いた量}}。動かした軸にだけ行を足す。"""
+    text_delta = text_delta or {}
     out = []
     for axis, label in AXIS_LABELS.items():
         parts = sorted(contributions[axis].items(), key=lambda kv: abs(kv[1]), reverse=True)
+        rows = [{"trait": t, "label": TRAIT_LABELS[t], "delta": round(d, 3) + 0.0} for t, d in parts]
+        for part, part_label in TEXT_LABELS.items():
+            d = text_delta.get(part, {}).get(axis, 0.0)
+            if round(d, 3) != 0:
+                rows.append({"trait": part, "label": part_label, "delta": round(d, 3) + 0.0})
         out.append({
             "axis": axis,
             "label": label,
             "value": round(axes[axis], 3),
             "effect": _effect(axis, prog, axes),
-            "contributions": [
-                {"trait": t, "label": TRAIT_LABELS[t], "delta": round(d, 3) + 0.0} for t, d in parts
-            ],
+            "contributions": rows,
             "adjust": round(adjust_delta.get(axis, 0.0), 3) + 0.0,
         })
     return out

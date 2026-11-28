@@ -10,8 +10,9 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+import ai
 from engine import build_response
 
 BASE_DIR = Path(__file__).parent
@@ -32,12 +33,39 @@ app.add_middleware(
 # 5段階の回答: 1=全く当てはまらない 〜 5=とても当てはまる
 Likert = Annotated[int, Field(ge=1, le=5)]
 
+# AIが出した数字（レスポンスの ai をそのまま送り返すと、AIを呼ばずに同じ結果になる）
+Delta = Annotated[float, Field(ge=-ai.MAX_DELTA, le=ai.MAX_DELTA, allow_inf_nan=False)]
+Keyword = Annotated[str, StringConstraints(min_length=1, max_length=ai.MAX_KEYWORD_LENGTH)]
+
+
+class AxisDeltas(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    arousal: Delta
+    valence: Delta
+    depth: Delta
+    stability: Delta
+    novelty: Delta
+
+
+class AIPart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    deltas: AxisDeltas
+    keywords: list[Keyword] = Field(default_factory=list, max_length=ai.MAX_KEYWORDS)
+
+
+class AIGiven(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    freeText: Optional[AIPart] = None
+    instruction: Optional[AIPart] = None
+
 
 class GenerateRequest(BaseModel):
     answers: dict[str, Likert]  # {"q1": 4, "q2": 2, ...}
     freeText: Optional[str] = Field(default=None, max_length=200)
     seed: Optional[int] = Field(default=None, ge=0, le=2**31 - 1)  # 同じseedなら同じ曲
     adjust: Optional[Literal["brighter", "surprising", "calmer"]] = None
+    instruction: Optional[str] = Field(default=None, max_length=100)  # 「もっと夏っぽく」など
+    ai: Optional[AIGiven] = None
 
 
 api = APIRouter(prefix="/api")
@@ -50,7 +78,9 @@ def health():
 
 @api.post("/generate")
 def generate(req: GenerateRequest):
-    return build_response(req.answers, req.freeText, req.seed, req.adjust)
+    # def（async ではない）なので、AIの返事を待つ間も他のリクエストは別スレッドで処理される
+    given = req.ai.model_dump() if req.ai else None
+    return build_response(req.answers, req.freeText, req.seed, req.adjust, req.instruction, given)
 
 
 app.include_router(api)

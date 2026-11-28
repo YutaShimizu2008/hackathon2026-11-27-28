@@ -24,6 +24,10 @@
   td, th { border-bottom: 1px solid #eee; padding: 4px 6px; text-align: left; vertical-align: top; }
   .meta { color: #666; font-size: 13px; }
   .disclaimer { color: #888; font-size: 12px; margin-top: 16px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .row label { font-size: 13px; color: #555; }
+  .row input { font: inherit; font-size: 14px; flex: 1 1 200px; min-width: 0; padding: 5px 8px; border: 1px solid #bbb; border-radius: 6px; }
+  .row button { margin: 0; }
 </style>
 </head>
 <body>
@@ -37,6 +41,10 @@
   <button data-preset="tidy">きっちり安定</button>
   <button data-preset="free">自由で型破り</button>
   <button data-preset="random">ランダム</button>
+  <div class="row">
+    <label for="freeText">自分を風景に例えるなら？</label>
+    <input id="freeText" maxlength="200" placeholder="例: 夕方の静かな海（空なら使わない）">
+  </div>
 </fieldset>
 
 <fieldset>
@@ -46,6 +54,11 @@
   <button data-adjust="surprising">もっと意外に</button>
   <button data-adjust="calmer">もっと穏やかに</button>
   <button id="play" class="primary">▶ 再生</button>
+  <div class="row">
+    <label for="instruction">一言で調整</label>
+    <input id="instruction" maxlength="100" placeholder="例: もっと夏っぽく">
+    <button id="applyInstruction">調整</button>
+  </div>
 </fieldset>
 
 <div id="result" hidden>
@@ -53,6 +66,7 @@
   <p id="summary"></p>
   <div class="chords" id="chords"></div>
   <p class="meta" id="meta"></p>
+  <p class="meta" id="aiInfo"></p>
   <h3>コードごとの理由</h3>
   <table id="reasons"></table>
   <h3>どの性格がどの響きに反映されたか</h3>
@@ -92,17 +106,40 @@ function randomAnswers() {
 }
 
 let answers = makeAnswers(PRESETS.lively);
-let current = null;
+let current = null;        // 今表示している結果
+let currentFreeText = null; // その結果を作ったときの自由記述
 
+// opts.fresh: 新しい人（プリセット）。AIの数字は引き継がない
+// opts.instruction: 新しい一言。一言の数字は引き継がず、AIに解釈し直してもらう
+// それ以外のボタンは、表示中の結果の ai をそのまま送る（AIを呼ばずに同じ解釈を使う）
 async function generate(opts = {}) {
+  const freeText = document.getElementById("freeText").value.trim() || null;
+  const keep = current && !opts.fresh;
+  const ai = keep ? {
+    freeText: freeText === currentFreeText ? current.ai.freeText : null,  // 文章を変えたら送らない
+    instruction: opts.instruction ? null : current.ai.instruction,
+  } : null;
   const r = await fetch("/api/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ answers, seed: opts.seed ?? null, adjust: opts.adjust ?? null }),
+    body: JSON.stringify({
+      answers, freeText, seed: opts.seed ?? null, adjust: opts.adjust ?? null,
+      instruction: opts.instruction ?? null, ai,
+    }),
   });
-  if (!r.ok) { alert("APIエラー: " + r.status); return; }
+  if (!r.ok) { alert("APIエラー: " + r.status + "\n" + await r.text()); return; }
   current = await r.json();
+  currentFreeText = freeText;
   render(current);
+}
+
+// AIから来た文字列（キーワード）は textContent で入れる。innerHTML に入れるとHTMLとして動いてしまう
+function renderAI(d) {
+  const parts = [["freeText", "自由記述"], ["instruction", "あなたの一言"]]
+    .filter(([k]) => d.ai[k])
+    .map(([k, label]) => `${label}: ${d.ai[k].keywords.join("・") || "（キーワードなし）"}`);
+  document.getElementById("aiInfo").textContent =
+    `usedAI: ${d.usedAI}` + (parts.length ? ` / ${parts.join(" / ")}` : "");
 }
 
 function render(d) {
@@ -113,6 +150,7 @@ function render(d) {
     `<div class="chord" id="c${i}">${c}<small>${d.functionalHarmony[i]} / ${d.degrees[i]}</small></div>`).join("");
   document.getElementById("meta").textContent =
     `Key: ${d.key} ${d.mode === "major" ? "長調" : "短調"} / ${d.tempo} BPM / seed: ${d.seed}` + (d.adjust ? ` / 調整: ${d.adjust}` : "");
+  renderAI(d);
   document.getElementById("reasons").innerHTML = d.explanation.map(e =>
     `<tr><td>${e.chord}</td><td>${e.degree}</td><td>${e.reason}</td></tr>`).join("");
   document.getElementById("music").innerHTML =
@@ -126,10 +164,10 @@ function render(d) {
 // ---- 簡易ピアノ（Web Audio） ----
 let ctx = null;
 function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-function playNote(c, out, midi, start, dur) {
+function playNote(c, out, midi, start, dur, velocity = 0.75) {
   const env = c.createGain();
   env.gain.setValueAtTime(0.0001, start);
-  env.gain.exponentialRampToValueAtTime(midi < 48 ? 0.16 : 0.12, start + 0.01);
+  env.gain.exponentialRampToValueAtTime((midi < 48 ? 0.2 : 0.15) * velocity, start + 0.01);
   env.gain.setTargetAtTime(0.03, start + 0.01, 0.7);          // 鍵盤を押したあと自然に減衰
   env.gain.setTargetAtTime(0.0001, start + dur, 0.15);       // 離したあと
   env.connect(out);
@@ -151,8 +189,9 @@ function play(d) {
   const comp = ctx.createDynamicsCompressor();
   comp.connect(ctx.destination);
   const t0 = ctx.currentTime + 0.1;
+  // 音は events（分散和音・刻み）で鳴らし、コードの光らせ方は notes（1コード1つ）の時間で決める
+  d.events.forEach(e => e.midi.forEach(m => playNote(ctx, comp, m, t0 + e.time, e.duration, e.velocity)));
   d.notes.forEach((n, i) => {
-    n.midi.forEach(m => playNote(ctx, comp, m, t0 + n.time, n.duration));
     setTimeout(() => {
       document.querySelectorAll(".chord").forEach(el => el.classList.remove("on"));
       document.getElementById("c" + i)?.classList.add("on");
@@ -166,8 +205,15 @@ function play(d) {
 document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
   const p = b.dataset.preset;
   answers = p === "random" ? randomAnswers() : makeAnswers(PRESETS[p]);
-  generate();
+  generate({ fresh: true });
 });
+document.getElementById("applyInstruction").onclick = () => {
+  const text = document.getElementById("instruction").value.trim();
+  if (text) generate({ seed: current?.seed, instruction: text });
+};
+document.getElementById("instruction").onkeydown = e => {
+  if (e.key === "Enter" && !e.isComposing) document.getElementById("applyInstruction").click();
+};
 document.querySelectorAll("[data-adjust]").forEach(b => b.onclick = () =>
   generate({ seed: current?.seed, adjust: b.dataset.adjust }));
 document.getElementById("again").onclick = () => generate();

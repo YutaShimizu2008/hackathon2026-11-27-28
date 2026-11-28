@@ -1,5 +1,5 @@
 {
-  "title": "型破りな詩人",
+  "title": "静かな詩人",
   "summary": "ゆったりと落ち着いた場所から始まり、一度だけ思いがけない光が差して、やわらかく着地します。",
   "personalityFeatures": {
     "openness": 0.833,
@@ -9,15 +9,15 @@
     "emotionalStability": 0.5
   },
   "musicFeatures": {
-    "arousal": 0.325,
-    "valence": 0.433,
-    "depth": 0.775,
+    "arousal": 0.225,
+    "valence": 0.383,
+    "depth": 0.925,
     "stability": 0.55,
     "novelty": 0.683
   },
   "key": "C",
   "mode": "minor",
-  "tempo": 83,
+  "tempo": 76,
   "functionalHarmony": [
     "T",
     "D",
@@ -45,18 +45,18 @@
   "notes": [
     {
       "time": 0.0,
-      "duration": 2.892,
+      "duration": 3.158,
       "midi": [
         36,
+        55,
         58,
         62,
-        63,
-        67
+        63
       ]
     },
     {
-      "time": 2.892,
-      "duration": 2.892,
+      "time": 3.158,
+      "duration": 3.158,
       "midi": [
         43,
         59,
@@ -65,8 +65,8 @@
       ]
     },
     {
-      "time": 5.783,
-      "duration": 2.892,
+      "time": 6.316,
+      "duration": 3.158,
       "midi": [
         44,
         58,
@@ -76,8 +76,8 @@
       ]
     },
     {
-      "time": 8.675,
-      "duration": 2.892,
+      "time": 9.474,
+      "duration": 3.158,
       "midi": [
         41,
         60,
@@ -87,8 +87,8 @@
       ]
     },
     {
-      "time": 11.566,
-      "duration": 2.892,
+      "time": 12.632,
+      "duration": 3.158,
       "midi": [
         41,
         60,
@@ -97,8 +97,8 @@
       ]
     },
     {
-      "time": 14.458,
-      "duration": 5.783,
+      "time": 15.789,
+      "duration": 6.316,
       "midi": [
         36,
         62,
@@ -106,6 +106,413 @@
         67,
         70
       ]
+    }
+  ],
+  "events": [
+    {
+      "time": 0.0,
+      "duration": 3.158,
+      "midi": [
+        36
+      ],
+      "velocity": 0.7,
+      "index": 0
+    },
+    {
+      "time": 0.395,
+      "duration": 2.368,
+      "midi": [
+        55
+      ],
+      "velocity": 0.5,
+      "index": 0
+    },
+    {
+      "time": 0.789,
+      "duration": 1.579,
+      "midi": [
+        58
+      ],
+      "velocity": 0.5,
+      "index": 0
+    },
+    {
+      "time": 1.184,
+      "duration": 0.789,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 0
+    },
+    {
+      "time": 1.579,
+      "duration": 1.579,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 0
+    },
+    {
+      "time": 1.974,
+      "duration": 1.184,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 0
+    },
+    {
+      "time": 2.368,
+      "duration": 0.79,
+      "midi": [
+        58
+      ],
+      "velocity": 0.5,
+      "index": 0
+    },
+    {
+      "time": 2.763,
+      "duration": 0.395,
+      "midi": [
+        55
+      ],
+      "velocity": 0.5,
+      "index": 0
+    },
+    {
+      "time": 3.158,
+      "duration": 3.158,
+      "midi": [
+        43
+      ],
+      "velocity": 0.7,
+      "index": 1
+    },
+    {
+      "time": 3.553,
+      "duration": 1.579,
+      "midi": [
+        59
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 3.947,
+      "duration": 0.789,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 4.342,
+      "duration": 1.579,
+      "midi": [
+        65
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 4.737,
+      "duration": 0.789,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 5.132,
+      "duration": 1.184,
+      "midi": [
+        59
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 5.526,
+      "duration": 0.79,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 5.921,
+      "duration": 0.395,
+      "midi": [
+        65
+      ],
+      "velocity": 0.5,
+      "index": 1
+    },
+    {
+      "time": 6.316,
+      "duration": 3.158,
+      "midi": [
+        44
+      ],
+      "velocity": 0.7,
+      "index": 2
+    },
+    {
+      "time": 6.711,
+      "duration": 2.368,
+      "midi": [
+        58
+      ],
+      "velocity": 0.5,
+      "index": 2
+    },
+    {
+      "time": 7.105,
+      "duration": 1.579,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 2
+    },
+    {
+      "time": 7.5,
+      "duration": 0.789,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 2
+    },
+    {
+      "time": 7.895,
+      "duration": 1.579,
+      "midi": [
+        67
+      ],
+      "velocity": 0.5,
+      "index": 2
+    },
+    {
+      "time": 8.29,
+      "duration": 1.184,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 2
+    },
+    {
+      "time": 8.684,
+      "duration": 0.79,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 2
+    },
+    {
+      "time": 9.079,
+      "duration": 0.395,
+      "midi": [
+        58
+      ],
+      "velocity": 0.5,
+      "index": 2
+    },
+    {
+      "time": 9.474,
+      "duration": 3.158,
+      "midi": [
+        41
+      ],
+      "velocity": 0.7,
+      "index": 3
+    },
+    {
+      "time": 9.869,
+      "duration": 2.368,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 3
+    },
+    {
+      "time": 10.263,
+      "duration": 1.579,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 3
+    },
+    {
+      "time": 10.658,
+      "duration": 0.789,
+      "midi": [
+        67
+      ],
+      "velocity": 0.5,
+      "index": 3
+    },
+    {
+      "time": 11.053,
+      "duration": 1.579,
+      "midi": [
+        68
+      ],
+      "velocity": 0.5,
+      "index": 3
+    },
+    {
+      "time": 11.448,
+      "duration": 1.184,
+      "midi": [
+        67
+      ],
+      "velocity": 0.5,
+      "index": 3
+    },
+    {
+      "time": 11.842,
+      "duration": 0.79,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 3
+    },
+    {
+      "time": 12.237,
+      "duration": 0.395,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 3
+    },
+    {
+      "time": 12.632,
+      "duration": 3.158,
+      "midi": [
+        41
+      ],
+      "velocity": 0.7,
+      "index": 4
+    },
+    {
+      "time": 13.027,
+      "duration": 1.579,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 13.421,
+      "duration": 0.789,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 13.816,
+      "duration": 1.579,
+      "midi": [
+        69
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 14.211,
+      "duration": 0.789,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 14.606,
+      "duration": 1.184,
+      "midi": [
+        60
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 15.0,
+      "duration": 0.79,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 15.395,
+      "duration": 0.395,
+      "midi": [
+        69
+      ],
+      "velocity": 0.5,
+      "index": 4
+    },
+    {
+      "time": 15.789,
+      "duration": 6.316,
+      "midi": [
+        36
+      ],
+      "velocity": 0.7,
+      "index": 5
+    },
+    {
+      "time": 16.184,
+      "duration": 5.921,
+      "midi": [
+        62
+      ],
+      "velocity": 0.5,
+      "index": 5
+    },
+    {
+      "time": 16.578,
+      "duration": 5.527,
+      "midi": [
+        63
+      ],
+      "velocity": 0.5,
+      "index": 5
+    },
+    {
+      "time": 16.973,
+      "duration": 5.132,
+      "midi": [
+        67
+      ],
+      "velocity": 0.5,
+      "index": 5
+    },
+    {
+      "time": 17.368,
+      "duration": 4.737,
+      "midi": [
+        70
+      ],
+      "velocity": 0.5,
+      "index": 5
     }
   ],
   "explanation": [
@@ -138,8 +545,8 @@
     {
       "axis": "arousal",
       "label": "活動性",
-      "value": 0.325,
-      "effect": "テンポ83BPM、コードは4拍ごとに切り替え",
+      "value": 0.225,
+      "effect": "テンポ76BPM、コードは4拍ごとに切り替え",
       "contributions": [
         {
           "trait": "extraversion",
@@ -150,6 +557,11 @@
           "trait": "agreeableness",
           "label": "協調性",
           "delta": -0.075
+        },
+        {
+          "trait": "freeText",
+          "label": "自由記述",
+          "delta": -0.1
         }
       ],
       "adjust": 0.0
@@ -157,7 +569,7 @@
     {
       "axis": "valence",
       "label": "明るさ",
-      "value": 0.433,
+      "value": 0.383,
       "effect": "短調（しっとりした響き）",
       "contributions": [
         {
@@ -169,6 +581,11 @@
           "trait": "emotionalStability",
           "label": "気持ちの安定",
           "delta": 0.0
+        },
+        {
+          "trait": "freeText",
+          "label": "自由記述",
+          "delta": -0.05
         }
       ],
       "adjust": 0.0
@@ -176,7 +593,7 @@
     {
       "axis": "depth",
       "label": "深さ",
-      "value": 0.775,
+      "value": 0.925,
       "effect": "9thまで重ねた奥行きのある響き",
       "contributions": [
         {
@@ -188,6 +605,11 @@
           "trait": "agreeableness",
           "label": "協調性",
           "delta": 0.075
+        },
+        {
+          "trait": "freeText",
+          "label": "自由記述",
+          "delta": 0.15
         }
       ],
       "adjust": 0.0
@@ -232,7 +654,24 @@
     }
   ],
   "disclaimer": "性格を正確に診断するものではありません。あなたの回答から着想した音です。",
-  "usedAI": false,
+  "usedAI": true,
+  "ai": {
+    "freeText": {
+      "deltas": {
+        "arousal": -0.1,
+        "valence": -0.05,
+        "depth": 0.15,
+        "stability": 0.0,
+        "novelty": 0.0
+      },
+      "keywords": [
+        "夕方",
+        "静か",
+        "海"
+      ]
+    },
+    "instruction": null
+  },
   "adjust": null,
   "seed": 12345
 }

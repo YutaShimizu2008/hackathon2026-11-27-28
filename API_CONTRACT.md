@@ -37,22 +37,37 @@ Content-Type: application/json
   },
   "freeText": "夕方の静かな海",
   "seed": null,
-  "adjust": null
+  "adjust": null,
+  "instruction": null,
+  "ai": null
 }
 ```
 
 | 項目 | 型 | 必須 | 意味 |
 | - | - | - | - |
 | answers | 質問ID → 1〜5 | ○ | 1=全く当てはまらない、5=とても当てはまる。足りない質問があっても動く |
-| freeText | 文字列（200字まで） | | 「自分を風景に例えるなら？」の答え。空なら `null`（今はまだ生成に使っていない） |
+| freeText | 文字列（200字まで） | | 「自分を風景に例えるなら？」の答え。AIで解釈して音の特徴を少し動かす。空なら `null` |
 | seed | 0〜2147483647 の整数 | | `null` なら毎回新しい曲。結果の `seed` を送り返すと同じ曲が再現される |
 | adjust | `"brighter"` / `"surprising"` / `"calmer"` | | 再生成ボタン用（もっと明るく／もっと意外に／もっと穏やかに） |
+| instruction | 文字列（100字まで） | | 「一言で調整」の入力（例: もっと夏っぽく）。AIで解釈して音の特徴を少し動かす。空なら `null` |
+| ai | 結果の `ai` と同じ形 | | **今表示している結果の `ai` をそのまま送り返す**と、AIを呼ばずにその数字を使う（下で説明） |
+
+- `freeText` も `instruction` も空のときは、AIを使わず、AIを入れる前とまったく同じ結果になる
 
 ### ボタンの使い方
 
 - **別パターン**: 同じ `answers` で `seed: null` を送る
 - **もっと明るく / 意外に / 穏やかに**: 同じ `answers` と、**今表示している結果の `seed`** を送り、`adjust` を付ける。押す前と必ず違う音になる
-- **共有・再現**: `answers` と `seed`（と `adjust`）があれば同じ結果になる。URLに入れておけばいい
+- **一言で調整**: 同じ `answers` と今の `seed` に、`instruction` を付ける。`ai` は `{"freeText": 今の結果の ai.freeText, "instruction": null}` にする（一言は新しく解釈してもらう）
+- **共有・再現**: `answers` と `seed`（と `adjust`）と `ai` があれば同じ結果になる。URLに入れておけばいい。`ai` があれば `freeText` と `instruction` の文章は送らなくても再現できる
+
+### ai の送り返し方
+
+AIの答えは、同じ文章でも毎回同じになるとは限らない。そのため、AIが出した数字を結果の `ai` に入れて返している。これを送り返せば、AIを呼ばずに同じ結果が作れる（`seed` と同じ考え方）。
+
+- 2回目以降のボタン（別パターン、もっと明るく など）では、今の結果の `ai` をそのまま送る
+- **文章を変えたら、その部分は `null` にして送る**。自由記述を書き直したなら `ai.freeText` を、一言を変えたなら `ai.instruction` を `null` にする。数字が送られた部分は文章を見ないので、古い数字のままになってしまう
+- 範囲（各 −0.15〜+0.15、キーワードは20字以内で3つまで）を外れた値は `422` になる
 
 ### 質問
 
@@ -90,7 +105,8 @@ Content-Type: application/json
 | title | 結果カードの見出し（例: 奥深い散歩人） |
 | summary | 結果カードの説明文 |
 | chords | コード名の配列（4〜8個）。結果画面に表示 |
-| notes | 鳴らす音（下の「鳴らし方」） |
+| notes | 和音ごとの音（下の「鳴らし方」） |
+| events | **実際に鳴らす音の並び**。分散和音や刻みはこちらに入っている（下の「鳴らし方」） |
 | disclaimer | **結果画面に必ず表示する**（要件 FR-09） |
 | seed | 再現・共有・再生成ボタン用 |
 | functionalHarmony | 「音楽理論を見る」の中だけで表示。chords と同じ長さ |
@@ -99,8 +115,27 @@ Content-Type: application/json
 | explanation | コードごとの生成理由（目立つコードだけ）。`index` は chords の何番目か |
 | musicReasons | **どの性格がどの響きに反映されたか**（下で説明） |
 | personalityFeatures, musicFeatures | 0〜1の数値。レーダーチャートなどに使える（任意） |
-| usedAI | 自由記述をAIで解釈できたら true。今はまだ使っていないので常に false |
+| usedAI | 自由記述か一言のどちらかをAIで解釈して使えたら true（`ai` で数字を送り返した場合も true） |
+| ai | AIが出した数字。共有・再生成のときに送り返す（下で説明） |
 | adjust | 送った adjust がそのまま返る |
+
+### ai
+
+```json
+{
+  "freeText": {
+    "deltas": { "arousal": -0.1, "valence": -0.05, "depth": 0.15, "stability": 0.0, "novelty": 0.0 },
+    "keywords": ["夕方", "静か", "海"]
+  },
+  "instruction": null
+}
+```
+
+- `deltas`: 5つの音の特徴をどれだけ動かしたか（各 −0.15〜+0.15）
+- `keywords`: AIが拾った言葉（3つまで）。「海・夕方から深い響きに」のような表示に使える
+- 文章がなかった部分、AIが失敗した部分は `null`
+- AIが失敗・タイムアウト（5秒）・おかしな値を返したとき、または呼び出し回数の上限（公開URLで連打されたとき）を超えたときは、AIを使わずに返す。エラーにはならない。`usedAI` が false になり、`ai` のその部分は `null`
+- keywords はユーザーの文章から作られた文字列なので、**画面に出すときは `textContent` で入れる**（`innerHTML` に入れない）
 
 ### functionalHarmony の記号
 
@@ -139,9 +174,36 @@ Content-Type: application/json
 - 表示例: 「活動性 0.05 ← 外向性 −0.30、協調性 −0.15 → テンポ64BPM、コードは4拍ごとに切り替え」
 - `adjust` は再生成ボタンで動いた分
 
+自由記述や一言で動いた軸には、contributions の最後に次の行が足される（形は性格の行と同じ。`trait` に性格名の代わりにこの値が入る）。
+
+| trait | label | 意味 |
+| - | - | - |
+| `freeText` | 自由記述 | 「自分を風景に例えるなら？」の答えで動いた分 |
+| `instruction` | あなたの一言 | 「一言で調整」で動いた分 |
+
+- 動かしていない軸には足されない
+- `delta` は、0〜1に収めた後に実際に動いた量（もともと 0.95 の軸に +0.15 しても、1.0 で止まるので +0.05）
+- 足す順番: 性格 → 自由記述 → 一言 → 再生成ボタン。ボタンを最後にしているので、一言で暗くしても「もっと明るく」を押せば必ず長調になる
+
 ## 鳴らし方
 
-`notes` の1要素が1つの和音（chords と同じ順番・同じ数）。
+**`events` を順に鳴らす。** 活動性によって弾き方が変わる:
+
+| 活動性（musicFeatures.arousal） | 弾き方 |
+| - | - |
+| 0.4以下 | 分散和音。低音のあと、上の音を8分音符で1つずつ鳴らす |
+| 0.4〜0.6 | 和音を全部同時に鳴らして伸ばす（notes と同じ） |
+| 0.6以上 | 拍ごとにコード全体を短く刻む。1拍目が強い |
+
+`events` の1要素:
+
+- `time`: 曲の頭から何秒後に鳴らすか
+- `duration`: 何秒鳴らすか
+- `midi`: 同時に鳴らす音のMIDI番号の配列（分散和音なら1つだけ）
+- `velocity`: 強さ（0〜1）
+- `index`: chords の何番目のコードの音か。再生中のコードを光らせるのに使える
+
+`notes` は今までどおり、1要素が1つの和音（chords と同じ順番・同じ数）。コードを光らせるタイミングや、和音の構成を表示するのに使える。
 
 - `time`: 曲の頭から何秒後に鳴らすか
 - `duration`: 何秒鳴らすか（最後の和音だけ2倍の長さ）
@@ -153,9 +215,9 @@ Tone.js を使う場合の例:
 // ブラウザはユーザーのクリック前に音を出せないので、再生ボタンの中で呼ぶ
 await Tone.start();
 const now = Tone.now();
-for (const n of res.notes) {
-  const names = n.midi.map((m) => Tone.Frequency(m, "midi").toNote());
-  piano.triggerAttackRelease(names, n.duration, now + n.time);
+for (const e of res.events) {
+  const names = e.midi.map((m) => Tone.Frequency(m, "midi").toNote());
+  piano.triggerAttackRelease(names, e.duration, now + e.time, e.velocity);
 }
 ```
 
@@ -181,4 +243,5 @@ Pythonを動かさずに画面だけ作りたいときは、`fetch("/sample_resp
 
 ## エラー
 
-- `422`: リクエストの形が違う（回答が1〜5の範囲外、adjust の綴り違い、seed が範囲外など）。`detail` にどこが悪いか書いてある
+- `422`: リクエストの形が違う（回答が1〜5の範囲外、adjust の綴り違い、seed が範囲外、instruction が100字より長い、ai の数字が範囲外など）。`detail` にどこが悪いか書いてある
+- AIの失敗はエラーにしない（`ai` の説明を参照）
