@@ -71,6 +71,7 @@ export function createMockResponse(request: GenerateRequest): GenerateResponse {
   const strongestTrait = (Object.entries(traits) as [PersonalityTrait, number][]).sort((a, b) => b[1] - a[1])[0][0];
   const titles = { bright: "陽だまりの案内人", deep: "静かな観察者", calm: "やわらかな調律者", surprising: "境界を歩く探究者" };
   const moods = { bright: "前へ進む明るさ", deep: "余白のある深さ", calm: "人を包む穏やかさ", surprising: "予想外を楽しむ感性" };
+  const notes = progression.notes.map((midi, index) => ({ time: Number((index * duration).toFixed(2)), duration, midi }));
 
   return {
     title: titles[progressionKey],
@@ -84,7 +85,8 @@ export function createMockResponse(request: GenerateRequest): GenerateResponse {
       novelty: (traits.openness + (1 - traits.conscientiousness)) / 2,
     },
     ...progression,
-    notes: progression.notes.map((midi, index) => ({ time: Number((index * duration).toFixed(2)), duration, midi })),
+    notes,
+    events: notes.map((note, index) => ({ ...note, velocity: 0.75, index })),
     explanation: progression.chords.map((chord, index) => ({
       index,
       chord,
@@ -92,6 +94,8 @@ export function createMockResponse(request: GenerateRequest): GenerateResponse {
     })),
     disclaimer: "性格を正確に診断するものではありません。あなたの回答から着想した音です。",
     usedAI: false,
+    ai: request.ai ?? { freeText: null, instruction: null },
+    adjust: request.adjust,
     seed: request.seed ?? Date.now(),
   };
 }

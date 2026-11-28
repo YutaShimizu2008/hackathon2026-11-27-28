@@ -1,24 +1,27 @@
 import type { Adjustment, GenerateResponse } from "@/types/api";
 import { useChordPlayer } from "../hooks/use-chord-player";
 import { AppHeader } from "./app-header";
-type Props = { result: GenerateResponse; onRestart: () => void; onAdjust: (adjustment: Adjustment) => void };
+type Props = { result: GenerateResponse; instruction: string; error: string | null; onRestart: () => void; onAdjust: (adjustment: Adjustment) => void; onInstructionChange: (value: string) => void; onInstruction: () => void };
 const personalityLabels: Record<string, string> = {
   openness: "好奇心",
   extraversion: "社交性",
   conscientiousness: "整然さ",
   agreeableness: "共感性",
   emotionalStability: "しなやかさ",
+  freeText: "自由記述",
+  instruction: "あなたの一言",
 };
-export function ResultScreen({ result, onRestart, onAdjust }: Props) {
-  const { isPlaying, play, stop } = useChordPlayer();
+export function ResultScreen({ result, instruction, error, onRestart, onAdjust, onInstructionChange, onInstruction }: Props) {
+  const { isPlaying, isLoading, activeChordIndex, play, stop } = useChordPlayer();
   return <main className="app-screen"><AppHeader /><div className="shell result-shell">
     <header className="result-heading"><p className="eyebrow">YOUR PERSONAL CHORD</p><h1>{result.title}</h1><p>{result.summary}</p></header>
-    <section className="result-card"><div className="chord-grid">{result.chords.map((chord, index) => <div className="chord" key={`${chord}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{chord}</strong><small>{index === result.chords.length - 1 ? "END" : "NEXT"}</small></div>)}</div><button className="primary-button play-button" onClick={() => isPlaying ? stop() : void play(result.events ?? result.notes)}>{isPlaying ? "停止する" : "再生する"}</button></section>
+    <section className="result-card"><div><div className="playback-status" role="status" aria-live="polite"><span className={isPlaying ? "playback-dot playing" : "playback-dot"} />{isPlaying && activeChordIndex !== null ? `再生中：${result.chords[activeChordIndex]}` : "再生すると、鳴っているコードが光ります"}</div><div className="playback-progress" aria-hidden="true"><span style={{ width: activeChordIndex === null ? "0%" : `${((activeChordIndex + 1) / result.chords.length) * 100}%` }} /></div><div className="chord-grid">{result.chords.map((chord, index) => { const active = isPlaying && activeChordIndex === index; return <div className={active ? "chord playing" : "chord"} aria-current={active ? "step" : undefined} key={`${chord}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{chord}</strong><small>{active ? "PLAYING" : index === result.chords.length - 1 ? "END" : "NEXT"}</small></div>; })}</div></div><button className="primary-button play-button" onClick={() => isPlaying ? stop() : void play(result.events)}>{isLoading ? "音を準備中…" : isPlaying ? "■ 停止する" : "▶ 再生する"}</button></section>
     <section className="personality-section" aria-labelledby="personality-heading"><div><p className="eyebrow">YOUR SOUND PROFILE</p><h2 id="personality-heading">回答から見つけた、5つの個性</h2><p>数値は診断結果ではなく、今回のコード進行をつくるための音の材料です。</p></div><div className="trait-list">{Object.entries(result.personalityFeatures).map(([trait, value]) => <div className="trait" key={trait}><div className="trait-copy"><span>{personalityLabels[trait] ?? trait}</span><strong>{Math.round(value * 100)}</strong></div><div className="trait-track" role="meter" aria-label={personalityLabels[trait] ?? trait} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}><span style={{ width: `${value * 100}%` }} /></div></div>)}</div></section>
     <section className="adjust-section"><h2>少し雰囲気を変える</h2><div className="chip-row"><button onClick={() => onAdjust("brighter")}>もっと明るく</button><button onClick={() => onAdjust("surprising")}>もっと意外に</button><button onClick={() => onAdjust("calmer")}>もっと穏やかに</button></div></section>
+    <section className="instruction-section" aria-labelledby="instruction-heading"><div><p className="eyebrow">TUNE WITH WORDS</p><h2 id="instruction-heading">一言で調整</h2><p>今の曲を、あなたの言葉でもう少しだけ動かせます。</p></div><form onSubmit={(event) => { event.preventDefault(); if (instruction.trim()) onInstruction(); }}><label htmlFor="instruction">どんな雰囲気にしたいですか？</label><div className="instruction-row"><input id="instruction" value={instruction} onChange={(event) => onInstructionChange(event.target.value)} maxLength={100} placeholder="例：もっと夏っぽく" /><button className="primary-button" type="submit" disabled={!instruction.trim()}>この一言で調整</button></div><div className="instruction-meta"><span>100字まで</span><span>{instruction.length} / 100</span></div>{result.ai.instruction?.keywords.length ? <p className="ai-keywords">拾った言葉：{result.ai.instruction.keywords.join("・")}</p> : null}{error && <p className="inline-error" role="alert">{error}</p>}</form></section>
     <details className="theory"><summary>音楽理論を見る</summary><div className="theory-body"><p>Key: {result.key} / Mode: {result.mode} / Tempo: {result.tempo} BPM</p><ol>{result.chords.map((chord, index) => { const explanation = result.explanation.find((item) => item.index === index); return <li key={`${chord}-theory-${index}`}><strong>{chord}</strong><span>{result.functionalHarmony[index] ?? "—"}{result.degrees?.[index] ? ` / ${result.degrees[index]}` : ""}</span>{explanation && <p>{explanation.reason}</p>}</li>; })}</ol>
       {result.musicReasons && <><h3>どの個性がどの響きに反映されたか</h3><ul>{result.musicReasons.map((reason) => <li key={reason.axis}><strong>{reason.label}</strong><span>{reason.effect}</span><p>{reason.contributions.filter((part) => part.delta !== 0).map((part) => `${personalityLabels[part.trait] ?? part.label} ${part.delta > 0 ? "+" : "−"}${Math.abs(part.delta).toFixed(2)}`).join("、") || "標準"}{reason.adjust ? `、ボタン ${reason.adjust > 0 ? "+" : "−"}${Math.abs(reason.adjust).toFixed(2)}` : ""}</p></li>)}</ul></>}
     </div></details>
-    <p className="disclaimer">{result.disclaimer}</p><button className="text-button centered" onClick={onRestart}>最初からやり直す</button>
+    <p className="disclaimer">{result.disclaimer}</p><p className="credit">ピアノ音源：<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">Salamander Grand Piano（Alexander Holm, CC BY 3.0）</a></p><button className="text-button centered" onClick={onRestart}>最初からやり直す</button>
   </div></main>;
 }
